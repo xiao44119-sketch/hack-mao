@@ -695,7 +695,7 @@
       <button type="button" class="sq-btn" id="btnMic" title="语音指令">
         <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>
       </button>
-      <input class="console-inp" id="cmdInput" placeholder="输入空间指令（如：去找主办方 / 切俯冲视角）" />
+      <input class="console-inp" id="cmdInput" placeholder="直接对话贾维斯（实扣 TokenPay）/ 或说「去找主办方」" />
       <button type="submit" class="sq-btn" title="执行" style="border-color:var(--gold-line);color:var(--gold);">
         <svg viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
       </button>
@@ -744,7 +744,7 @@
         <label>REDEEM CREDIT // 额度码核销</label>
         <div style="display:flex;gap:6px;">
           <input class="tac-input" id="inputRedeemCode" placeholder="输入 TokenDance 兑换码" />
-          <button class="aux-btn" id="btnRedeem" style="padding:0 14px;border-color:var(--gold-line);color:var(--gold-2);">核销</button>
+          <button class="aux-btn" id="btnRedeem" style="padding:0 16px;white-space:nowrap;flex-shrink:0;border-color:var(--gold-line);color:var(--gold-2);">核销</button>
         </div>
       </div>
       <div class="aux-row">
@@ -1269,21 +1269,41 @@
         rec.start();
       });
 
-      $('cmdForm').addEventListener('submit', (e) => {
+      $('cmdForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const q = $('cmdInput').value.trim();
         if (!q) return;
         $('cmdInput').value = '';
-        if (/停|刹|stop/i.test(q)) return emergencyStop();
+        if (/^(?:停|刹|急停|stop)[!！。]?$/i.test(q)) return emergencyStop();
         if (/俯冲|沙盘|全景/.test(q)) { core.setCameraView('overwatch'); speak('已切换至空间俯冲机位。'); return; }
         if (/追击|跟随|第一视角/.test(q)) { core.setCameraView('chase'); speak('已切换至贴地追击机位。'); return; }
         if (/主核|复位/.test(q)) { core.setCameraView('core'); speak('已回归意识主核机位。'); return; }
         if (/红|赤金/.test(q)) { core.setSpectrum('crimson'); core.setExpand(0.85); speak('已切换至高能赤金光谱。'); return; }
         if (/青|蓝/.test(q)) { core.setSpectrum('cyan'); core.setExpand(0.7); speak('已切换至冰青推演光谱。'); return; }
-        const m = q.match(/(?:找|寻找|锁定|追)(.+)/);
-        const target = m ? m[1].replace(/[吧呀呢！!。]/g, '').trim() : q;
-        $('inputTargetName').value = target;
-        dispatchMission(target);
+        const m = q.match(/(?:找|寻找|锁定|追击|追踪)(.+)/);
+        if (m) {
+          const target = m[1].replace(/[吧呀呢！!。]/g, '').trim() || q;
+          $('inputTargetName').value = target;
+          return dispatchMission(target);
+        }
+        // 其他任意自然语言直接走 TokenPay 实时付费对话（真实归因 + 实时扣费计数！）
+        $('jarvisQuote').textContent = '贾维斯思考中（TokenPay 实时结算）…';
+        core.triggerBurst();
+        try {
+          const { reply, billing, mode } = await tp.chatWithJarvis(q, { persona: state.persona });
+          refreshWalletUI();
+          $('dBillingCost').innerHTML = `TOKENPAY · <b>${billing.paidText}</b> <span style="opacity:.5;text-decoration:line-through;margin-left:4px;">${billing.refText}</span>`;
+          $('dBillingBadge').textContent = billing.discountLabel;
+          speak(reply);
+          if (mode !== 'local') showToast(`TokenPay 实扣 ${billing.paidText} · ${billing.tokens} tokens`);
+        } catch (err) {
+          if (err && err.recoveryAction) {
+            showRecoveryPanel(err.recoveryAction, '', err.message);
+          } else {
+            showToast(err?.message || '对话请求失败');
+            $('jarvisQuote').textContent = err?.message || '对话请求失败';
+          }
+        }
       });
 
       $('btnExportCard').addEventListener('click', () => {
@@ -1403,8 +1423,18 @@
       });
       $('btnCheckBalance').addEventListener('click', async () => {
         $('walletResult').textContent = '查询中…';
-        try { const r = await tp.queryBalance(); $('walletResult').textContent = r.needPortal ? r.message : JSON.stringify(r.data); }
-        catch (err) { $('walletResult').textContent = err.message; }
+        try {
+          const r = await tp.queryBalance();
+          if (r.needPortal) {
+            $('walletResult').textContent = r.message;
+          } else {
+            const b = r.data?.balance || r.data || {};
+            const avail = Number(b.balance ?? b.credits ?? 0);
+            const total = Number(b.credits ?? avail);
+            const used = Number(b.credits_used ?? 0);
+            $('walletResult').textContent = `可用余额：¥${(avail / 1_000_000).toFixed(4)}（总额 ¥${(total / 1_000_000).toFixed(4)} · 已消耗 ¥${(used / 1_000_000).toFixed(5)}）`;
+          }
+        } catch (err) { $('walletResult').textContent = err.message; }
       });
       $('btnRedeem').addEventListener('click', async () => {
         $('walletResult').textContent = '核销中…';

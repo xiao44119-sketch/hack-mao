@@ -469,6 +469,25 @@
       return { dossier, billing, mode };
     }
 
+    async chatWithJarvis(prompt, { persona = 'classic', signal } = {}) {
+      const personaPrompt = {
+        classic: '你是「贾维斯」具身空间操作系统核心，优雅、克制、电影感十足，回答简洁有力（不超过 60 字）。',
+        roast: '你是「贾维斯」锋锐极客模式，风趣犀利、逻辑精准（不超过 60 字）。',
+        hype: '你是「贾维斯」战地指挥模式，干脆高燃（不超过 60 字）。',
+      }[persona] || '你是「贾维斯」具身空间操作系统核心，回答简洁有力（不超过 60 字）。';
+
+      const res = await this._requestChatCompletion(
+        [
+          { role: 'system', content: personaPrompt },
+          { role: 'user', content: String(prompt || '').trim() },
+        ],
+        { temperature: 0.72, maxTokens: 180, signal }
+      );
+      const billing = this._recordBilling(res.usage || { prompt_tokens: 80, completion_tokens: 60 }, res.mode !== 'local');
+      const reply = (res.rawText || '').trim() || '我已收到指令（连接 TokenPay 钱包后可启用实时大模型对话）。';
+      return { reply, billing, mode: res.mode };
+    }
+
     _recordBilling(usage, isRealCall) {
       const pTok = usage?.prompt_tokens || 190;
       const cTok = usage?.completion_tokens || 135;
