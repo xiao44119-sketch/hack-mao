@@ -99,6 +99,9 @@ def get_lan_ip() -> str:
         return "127.0.0.1"
 
 
+DIRECT_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
 def http_json(url: str, method: str = "GET", payload: Optional[dict] = None, timeout: float = 2.0):
     data = json.dumps(payload, ensure_ascii=False).encode("utf-8") if payload is not None else None
     req = urllib.request.Request(
@@ -107,13 +110,13 @@ def http_json(url: str, method: str = "GET", payload: Optional[dict] = None, tim
         method=method,
         headers={"Content-Type": "application/json"},
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    with DIRECT_OPENER.open(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
 
 def http_raw(url: str, timeout: float = 1.8) -> Tuple[bytes, str]:
     req = urllib.request.Request(url, method="GET")
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    with DIRECT_OPENER.open(req, timeout=timeout) as resp:
         ctype = resp.headers.get("Content-Type", "image/jpeg")
         return resp.read(), ctype
 
@@ -572,20 +575,73 @@ class JarvisHubState:
                 forwarded = False
         with self.lock:
             if not forwarded:
-                self.rover["motor_cmd"] = cmd.upper()
-                if cmd == "forward":
-                    self.rover["wheel_left_mms"], self.rover["wheel_right_mms"] = 340, 340
-                elif cmd == "backward":
-                    self.rover["wheel_left_mms"], self.rover["wheel_right_mms"] = -260, -260
-                elif cmd in ("left", "turn_left"):
-                    self.rover["wheel_left_mms"], self.rover["wheel_right_mms"] = -180, 180
-                elif cmd in ("right", "turn_right"):
-                    self.rover["wheel_left_mms"], self.rover["wheel_right_mms"] = 180, -180
-                elif cmd == "stop":
-                    self.rover["state"] = "stopped"
-                    self.rover["wheel_left_mms"], self.rover["wheel_right_mms"] = 0, 0
-            self.push_event("WEB", "manual", f"遥控底盘：{cmd.upper()}")
+                if payload.get("vx_mps") is not None or payload.get("vz_rads") is not None:
+                    vx = float(payload.get("vx_mps") or 0.0)
+                    vz = float(payload.get("vz_rads") or 0.0)
+                    wl = int(round((vx - vz * 0.0875) * 1000.0))
+                    wr = int(round((vx + vz * 0.0875) * 1000.0))
+                    self.rover["vx_mps"] = round(vx, 3)
+                    self.rover["vz_rads"] = round(vz, 3)
+                    self.rover["wheel_left_mms"] = wl
+                    self.rover["wheel_right_mms"] = wr
+                    self.rover["motor_cmd"] = f"JOY({vx:+.2f},{vz:+.2f})" if (abs(vx) > 0.01 or abs(vz) > 0.01) else "STOP"
+                    if abs(vx) < 0.01 and abs(vz) < 0.01:
+                        self.rover["state"] = "stopped"
+                else:
+                    self.rover["motor_cmd"] = cmd.upper()
+                    if cmd == "forward":
+                        self.rover["wheel_left_mms"], self.rover["wheel_right_mms"] = 340, 340
+                    elif cmd == "backward":
+                        self.rover["wheel_left_mms"], self.rover["wheel_right_mms"] = -260, -260
+                    elif cmd in ("left", "turn_left"):
+                        self.rover["wheel_left_mms"], self.rover["wheel_right_mms"] = -180, 180
+                    elif cmd in ("right", "turn_right"):
+                        self.rover["wheel_left_mms"], self.rover["wheel_right_mms"] = 180, -180
+                    elif cmd == "stop":
+                        self.rover["state"] = "stopped"
+                        self.rover["wheel_left_mms"], self.rover["wheel_right_mms"] = 0, 0
+            self.push_event("WEB", "manual", f"遥控底盘：{self.rover.get('motor_cmd', cmd.upper())}")
             return {"ok": True, "forwarded_to_x5": forwarded, "rover": dict(self.rover)}
+
+    def fpv_control(self, action: str, payload: Optional[dict] = None) -> Tuple[int, dict]:
+        with self.lock:
+            vurl = self.pineacam_vision_url
+        if not vurl:
+            return 400, {"ok": False, "error": "未配置松果视觉服务地址"}
+        try:
+            endpoint = f"{vurl}/health" if action == "status" else f"{vurl}/fpv/{action}"
+            method = "GET" if action == "status" else "POST"
+            req = urllib.request.Request(
+                endpoint,
+                data=(json.dumps(payload or {}, ensure_ascii=False).encode("utf-8") if method == "POST" else None),
+                method=method,
+                headers={"Content-Type": "application/json"} if method == "POST" else {},
+            )
+            with DIRECT_OPENER.open(req, timeout=10.0) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                return 200, data
+        except urllib.error.HTTPError as e:
+            raw = e.read().decode("utf-8", errors="replace") if e.fp else str(e)
+            try:
+                return int(e.code), json.loads(raw)
+            except Exception:
+                return int(e.code), {"ok": False, "error": raw}
+        except Exception as e:
+            return 502, {"ok": False, "error": f"松果 FPV 暂不可达：{e}"}
+
+    def get_fpv_frame(self) -> Tuple[bytes, str, str]:
+        """优先返回松果内存盘 FPV 前视帧；未开启或 O5 占用时自动回退地瓜 X5 车头实况帧！"""
+        with self.lock:
+            vurl = self.pineacam_vision_url
+        if vurl:
+            try:
+                raw, mime = http_raw(f"{vurl}/fpv/frame.jpg", timeout=0.9)
+                if raw and len(raw) > 200:
+                    return raw, mime, "pineacam"
+            except Exception:
+                pass
+        raw, mime = self.get_rover_snapshot_image()
+        return raw, mime, "rover"
 
     def get_rover_snapshot_image(self) -> Tuple[bytes, str]:
         with self.lock:
@@ -881,7 +937,7 @@ class JarvisHubState:
                 method="POST",
                 headers={"Content-Type": "application/json"},
             )
-            with urllib.request.urlopen(req, timeout=45.0) as resp:
+            with DIRECT_OPENER.open(req, timeout=45.0) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
             raw = e.read().decode("utf-8", errors="replace") if e.fp else str(e)
@@ -938,7 +994,7 @@ class JarvisHubState:
                 method="POST",
                 headers={"Content-Type": "application/json"},
             )
-            with urllib.request.urlopen(req, timeout=45.0) as resp:
+            with DIRECT_OPENER.open(req, timeout=45.0) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
             raw = e.read().decode("utf-8", errors="replace") if e.fp else str(e)
@@ -1053,6 +1109,21 @@ def make_handler(hub: JarvisHubState):
                 self.end_headers()
                 self.wfile.write(raw)
                 return
+            if path == "/api/fpv/frame.jpg":
+                raw, mime, src = hub.get_fpv_frame()
+                self.send_response(200)
+                self._cors()
+                self.send_header("X-FPV-Source", src)
+                self.send_header("Access-Control-Expose-Headers", "X-FPV-Source")
+                self.send_header("Content-Type", mime)
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+                return
+            if path == "/api/fpv/status":
+                code, res = hub.fpv_control("status")
+                return self._json(code, res)
             if path == "/api/experiment/runs":
                 snap = hub.snapshot()
                 return self._json(
@@ -1141,6 +1212,12 @@ def make_handler(hub: JarvisHubState):
             if path == "/api/config/pineacam":
                 hub.set_pineacam_vision_url(body.get("pineacam_vision_url", ""))
                 return self._json(200, hub.snapshot())
+            if path == "/api/fpv/start":
+                code, res = hub.fpv_control("start", body)
+                return self._json(code, res)
+            if path == "/api/fpv/stop":
+                code, res = hub.fpv_control("stop", body)
+                return self._json(code, res)
 
             # 松果 CAM (O5 Harness) 自定义 HTTP 工具入口
             if path == "/o5/dispatch_rover":

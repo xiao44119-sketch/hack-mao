@@ -371,8 +371,31 @@
       font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; color: var(--fg-2);
     }
     .cam-drawer summary::-webkit-details-marker { display: none; }
+    .fpv-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 5px 8px; border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2);
+      background: rgba(5, 12, 22, 0.84);
+    }
+    .fpv-toggle-btn {
+      appearance: none; flex: 1; height: 24px; padding: 0 8px;
+      border: 1px solid var(--cyan-line);
+      background: linear-gradient(100deg, rgba(56, 226, 255, 0.16), rgba(5, 12, 22, 0.7));
+      color: #c8f7ff; font-family: var(--mono); font-size: 9.5px; font-weight: 700; letter-spacing: 0.06em;
+      cursor: pointer; transition: 0.18s; white-space: nowrap;
+    }
+    .fpv-toggle-btn:hover { border-color: var(--cyan); color: #fff; box-shadow: 0 0 12px rgba(56, 226, 255, 0.28); }
+    .fpv-toggle-btn.live {
+      border-color: rgba(255, 77, 94, 0.58);
+      background: linear-gradient(100deg, rgba(255, 77, 94, 0.24), rgba(14, 7, 12, 0.78));
+      color: #ffc5cb;
+    }
+    .fpv-src-pill {
+      font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em;
+      color: var(--gold-2); padding: 2px 6px; border: 1px solid var(--gold-line);
+      background: rgba(255, 190, 85, 0.08); white-space: nowrap;
+    }
     .cam-view {
-      position: relative; height: 104px; background: #020409;
+      position: relative; height: 102px; background: #020409;
       display: flex; align-items: center; justify-content: center;
       font-family: var(--mono); font-size: 10px; color: var(--mut);
     }
@@ -399,15 +422,79 @@
     }
     .ds-ledger b { color: var(--emerald); }
 
-    .dpad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
-    .dpad button {
-      appearance: none; height: 28px; border: 1px solid var(--line);
-      background: rgba(255, 255, 255, 0.03);
-      font-family: var(--mono); font-size: 10.5px; color: var(--fg-2);
-      cursor: pointer; transition: 0.15s;
+    /* ===== 星港虚拟比例手柄 + 实时动力遥测舱 ===== */
+    .joy-deck {
+      padding: 8px 9px; border: 1px solid var(--line);
+      background: linear-gradient(145deg, rgba(4, 10, 20, 0.84), rgba(3, 6, 12, 0.72));
+      display: flex; flex-direction: column; gap: 7px;
     }
-    .dpad button:hover, .dpad button.lit { border-color: var(--gold); color: #fff; background: rgba(255, 190, 85, 0.16); }
-    .dpad button.halt { border-color: rgba(255, 77, 94, 0.4); color: #ff9ea6; }
+    .joy-hdr {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; color: var(--mut);
+      white-space: nowrap;
+    }
+    .joy-hdr b { color: var(--gold); }
+    .joy-hdr span.live { color: var(--emerald); }
+    .joy-body { display: flex; align-items: center; gap: 10px; }
+    .joy-pad {
+      position: relative; width: 86px; height: 86px; flex-shrink: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(56, 226, 255, 0.36);
+      background:
+        radial-gradient(circle at center, rgba(56, 226, 255, 0.12) 0%, rgba(4, 10, 18, 0.92) 64%, rgba(2, 5, 10, 0.98) 100%);
+      touch-action: none; user-select: none; cursor: crosshair;
+      box-shadow: inset 0 0 18px rgba(56, 226, 255, 0.12);
+      transition: border-color 0.18s, box-shadow 0.18s;
+    }
+    .joy-pad.active {
+      border-color: var(--gold);
+      box-shadow: inset 0 0 22px rgba(255, 190, 85, 0.22), 0 0 14px rgba(255, 190, 85, 0.22);
+    }
+    .joy-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .joy-knob {
+      position: absolute; left: 50%; top: 50%; width: 26px; height: 26px;
+      margin-left: -13px; margin-top: -13px; border-radius: 50%;
+      border: 1.5px solid var(--gold);
+      background: radial-gradient(circle at 35% 35%, #fff5d4, var(--gold) 58%, #8f530a 100%);
+      box-shadow: 0 0 14px rgba(255, 190, 85, 0.55);
+      pointer-events: none; will-change: transform;
+    }
+    .joy-pad.active .joy-knob {
+      border-color: #fff;
+      box-shadow: 0 0 18px rgba(56, 226, 255, 0.8), 0 0 10px rgba(255, 190, 85, 0.8);
+    }
+    .joy-stats { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+    .joy-thr-row {
+      display: flex; align-items: baseline; justify-content: space-between;
+      font-family: var(--mono); font-size: 9.5px; color: var(--fg-2);
+    }
+    .joy-thr-row b { font-size: 13px; color: var(--gold-2); }
+    .joy-bar-track {
+      height: 5px; width: 100%; background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--line-2); overflow: hidden;
+    }
+    .joy-bar-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--gold));
+      box-shadow: 0 0 8px var(--gold);
+      transition: width 0.06s linear;
+    }
+    .joy-vec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+    .joy-vec-cell {
+      padding: 3px 5px; background: rgba(2, 5, 11, 0.72); border: 1px solid var(--line-2);
+      font-family: var(--mono); font-size: 9px; color: var(--mut);
+    }
+    .joy-vec-cell b { display: block; font-size: 10.5px; color: #fff; margin-top: 1px; }
+    .joy-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+    .joy-mini-btn {
+      appearance: none; height: 22px; border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04); color: var(--fg-2);
+      font-family: var(--mono); font-size: 9px; font-weight: 700; letter-spacing: 0.06em;
+      cursor: pointer; transition: 0.16s;
+    }
+    .joy-mini-btn:hover { border-color: var(--gold); color: #fff; }
+    .joy-mini-btn.halt { border-color: rgba(255, 77, 94, 0.45); color: #ff9ea6; background: rgba(255, 77, 94, 0.1); }
+    .joy-mini-btn.halt:hover { border-color: var(--crimson); color: #fff; background: rgba(255, 77, 94, 0.28); }
 
     /* ===== 底部中央主控通信台 ===== */
     .console-dock {
@@ -489,7 +576,9 @@
       .brand-plate { border: 0; background: none; padding: 0; }
       .brand-en, .cam-switcher { display: none; }
       .top-actions { width: 100%; justify-content: space-between; gap: 4px; }
-      .inst-btn { flex: 1; justify-content: center; padding: 0 4px; height: 28px; font-size: 10px; }
+      .inst-btn { flex: 1; min-width: 0; justify-content: center; padding: 0 3px; height: 28px; font-size: 9.5px; letter-spacing: 0.02em; }
+      .inst-btn svg { display: none; }
+      #btnVoiceToggle svg { display: block; }
 
       .mobile-tabs {
         position: fixed; top: 88px; left: 10px; right: 10px; z-index: 24;
@@ -676,12 +765,16 @@
 
     <details class="cam-drawer" id="camDetails">
       <summary>
-        <span>OPTICAL FEED // 机头实时视觉</span>
+        <span>OPTICAL FEED // 松果前视 FPV</span>
         <span id="camStatusTag" style="color:var(--cyan);">STANDBY</span>
       </summary>
+      <div class="fpv-toolbar">
+        <button type="button" class="fpv-toggle-btn" id="btnToggleFpv">开启松果 FPV → 3D 投屏</button>
+        <span class="fpv-src-pill" id="fpvSourceBadge">STANDBY</span>
+      </div>
       <div class="cam-view">
         <img id="roverCamImg" alt="Rover Optics" />
-        <span id="camPlaceholder">AWAITING ROVER STREAM</span>
+        <span id="camPlaceholder">点击上方按钮开启松果实时前视投屏</span>
       </div>
     </details>
 
@@ -704,12 +797,38 @@
       </div>
     </div>
 
-    <div class="dpad" aria-label="底盘微调 (WASD / Space)">
-      <button data-drive="left" title="A">LEFT</button>
-      <button data-drive="forward" title="W">FWD</button>
-      <button class="halt" data-drive="stop" title="Space">HALT</button>
-      <button data-drive="backward" title="S">REV</button>
-      <button data-drive="right" title="D">RIGHT</button>
+    <div class="joy-deck" aria-label="虚拟比例手柄 (拖拽 / WASD / 外接手柄)">
+      <div class="joy-hdr">
+        <b>PROPORTIONAL // 比例动力</b>
+        <span id="gamepadBadge">拖拽 / WASD / 手柄</span>
+      </div>
+      <div class="joy-body">
+        <div class="joy-pad" id="joyPad" role="application" aria-label="拖拽控制车速与转向，松手即停">
+          <svg class="joy-svg" viewBox="0 0 86 86" aria-hidden="true">
+            <circle cx="43" cy="43" r="34" fill="none" stroke="rgba(56,226,255,0.22)" stroke-width="1" stroke-dasharray="3 3" />
+            <circle cx="43" cy="43" r="14" fill="none" stroke="rgba(255,190,85,0.24)" stroke-width="1" />
+            <line x1="43" y1="6" x2="43" y2="80" stroke="rgba(180,224,255,0.14)" stroke-width="1" />
+            <line x1="6" y1="43" x2="80" y2="43" stroke="rgba(180,224,255,0.14)" stroke-width="1" />
+            <line id="joyVecLine" x1="43" y1="43" x2="43" y2="43" stroke="#ffbe55" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <div class="joy-knob" id="joyKnob"></div>
+        </div>
+        <div class="joy-stats">
+          <div class="joy-thr-row">
+            <span>THROTTLE</span>
+            <b id="joyThrottleVal">0%</b>
+          </div>
+          <div class="joy-bar-track"><div class="joy-bar-fill" id="joyThrottleBar"></div></div>
+          <div class="joy-vec-grid">
+            <div class="joy-vec-cell">VX<b id="joyVxVal">+0.00 m/s</b></div>
+            <div class="joy-vec-cell">VZ<b id="joyVzVal">+0.00 r/s</b></div>
+          </div>
+          <div class="joy-actions">
+            <button type="button" class="joy-mini-btn" id="btnSpeedGear" title="切换室内慢速 / 标准动力档">STD 0.6m/s</button>
+            <button type="button" class="joy-mini-btn halt" id="btnJoyHalt" title="Space 急停">HALT 急停</button>
+          </div>
+        </div>
+      </div>
     </div>
   </aside>
 
@@ -892,6 +1011,12 @@
         lastDossier: null,
         lastSpokenSeq: 0,
         lastRoverState: 'idle',
+        fpvActive: false,
+        fpvBusy: false,
+        fpvLastBlobUrl: '',
+        maxVx: 0.60,
+        maxVz: 1.60,
+        slowGear: false,
       };
 
       let toastTimer = null;
@@ -1088,15 +1213,8 @@
             }
           }
           if (!$('inputX5Url').matches(':focus') && data.x5_url) $('inputX5Url').value = data.x5_url;
-          if ($('camDetails').open) {
-            const img = $('roverCamImg');
-            const probe = new Image();
-            probe.onload = () => {
-              img.src = probe.src; img.style.display = 'block';
-              $('camPlaceholder').style.display = 'none';
-              $('camStatusTag').textContent = 'LIVE';
-            };
-            probe.src = `${state.bridgeUrl.replace(/\/$/, '')}/api/rover/snapshot.jpg?t=${Date.now()}`;
+          if ($('camDetails').open && !state.fpvActive) {
+            fetchSingleFpvFrame();
           }
         } catch (_) {
           state.bridgeOnline = false;
@@ -1105,6 +1223,138 @@
       }
       setInterval(pollBridge, 700);
       pollBridge();
+
+      // ===== 松果内存盘 FPV 前视实时流 + 3D 车头全息屏同步引擎 =====
+      let fpvTimer = null;
+      let fpvErrorStreak = 0;
+
+      function updateFpvUiState(live, badgeText) {
+        const btn = $('btnToggleFpv');
+        if (btn) {
+          btn.classList.toggle('live', live);
+          btn.textContent = live ? '关闭 FPV · 释放给 O5' : '开启松果 FPV → 3D 投屏';
+        }
+        if (badgeText) {
+          $('fpvSourceBadge').textContent = badgeText;
+          $('camStatusTag').textContent = badgeText;
+        }
+      }
+
+      async function fetchSingleFpvFrame() {
+        if (state.fpvBusy || !state.bridgeOnline) return;
+        state.fpvBusy = true;
+        try {
+          const url = `${state.bridgeUrl.replace(/\/$/, '')}/api/fpv/frame.jpg?t=${Date.now()}`;
+          const resp = await fetch(url, { cache: 'no-store' });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const srcHdr = (resp.headers.get('X-FPV-Source') || 'rover').toLowerCase();
+          const blob = await resp.blob();
+          const objUrl = URL.createObjectURL(blob);
+          const probe = new Image();
+          await new Promise((resolve, reject) => {
+            probe.onload = resolve;
+            probe.onerror = reject;
+            probe.src = objUrl;
+          });
+          const img = $('roverCamImg');
+          img.src = objUrl;
+          img.style.display = 'block';
+          $('camPlaceholder').style.display = 'none';
+          if (state.fpvLastBlobUrl) URL.revokeObjectURL(state.fpvLastBlobUrl);
+          state.fpvLastBlobUrl = objUrl;
+
+          const label = srcHdr === 'pineacam' ? 'PINEACAM FPV' : 'X5 OPTICS';
+          $('fpvSourceBadge').textContent = label;
+          $('camStatusTag').textContent = label;
+          core.updateFpvFrame(probe, label);
+          fpvErrorStreak = 0;
+        } catch (_) {
+          fpvErrorStreak += 1;
+        } finally {
+          state.fpvBusy = false;
+        }
+      }
+
+      function scheduleFpvLoop() {
+        clearTimeout(fpvTimer);
+        if (!state.fpvActive) return;
+        fpvTimer = setTimeout(async () => {
+          await fetchSingleFpvFrame();
+          if (state.fpvActive) scheduleFpvLoop();
+        }, fpvErrorStreak > 2 ? 450 : 125);
+      }
+
+      async function setFpvMode(enable) {
+        if (enable) {
+          $('camDetails').open = true;
+          updateFpvUiState(true, 'CONNECTING');
+          if (state.bridgeOnline) {
+            try {
+              const resp = await fetch(`${state.bridgeUrl.replace(/\/$/, '')}/api/fpv/start`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ fps: 10, width: 480, height: 320, quality: 62 }),
+              });
+              const data = await resp.json().catch(() => ({}));
+              if (resp.status === 409) {
+                showToast('O5 语音助手正占用松果镜头，已切车头备路 3D 投屏');
+                updateFpvUiState(true, 'X5 FALLBACK');
+              } else if (!resp.ok || !data.ok) {
+                showToast(data.error || '松果暂不可达，已切车头实况 3D 投屏');
+                updateFpvUiState(true, 'X5 FALLBACK');
+              } else {
+                showToast('松果内存盘 FPV 已启动 · 同步投屏至 3D 车头全息窗');
+                updateFpvUiState(true, 'PINEACAM FPV');
+              }
+            } catch (_) {
+              showToast('已开启 3D 车头全息投屏（备路模式）');
+              updateFpvUiState(true, 'X5 FALLBACK');
+            }
+          } else {
+            showToast('中枢未连接，3D 投屏已待命');
+            updateFpvUiState(true, 'DEMO STANDBY');
+          }
+          state.fpvActive = true;
+          core.setFpvActive(true);
+          fpvErrorStreak = 0;
+          await fetchSingleFpvFrame();
+          scheduleFpvLoop();
+        } else {
+          state.fpvActive = false;
+          clearTimeout(fpvTimer);
+          core.setFpvActive(false);
+          updateFpvUiState(false, 'STANDBY');
+          if (state.bridgeOnline) {
+            fetch(`${state.bridgeUrl.replace(/\/$/, '')}/api/fpv/stop`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: '{}',
+            }).catch(() => {});
+          }
+          showToast('已关闭松果 FPV 并释放摄像头给 O5 语音助手');
+        }
+      }
+
+      $('btnToggleFpv').addEventListener('click', () => setFpvMode(!state.fpvActive));
+      $('camDetails').addEventListener('toggle', () => {
+        if ($('camDetails').open && !state.fpvActive && state.bridgeOnline) {
+          fetchSingleFpvFrame();
+        }
+      });
+
+      // 启动探测：若板子已开 FPV，自动点亮 3D 全息窗
+      setTimeout(async () => {
+        if (!state.bridgeOnline) return;
+        try {
+          const st = await bridgeCall('/api/fpv/status');
+          if (st && st.fpv_running && !state.fpvActive) {
+            state.fpvActive = true;
+            core.setFpvActive(true);
+            updateFpvUiState(true, 'PINEACAM FPV');
+            scheduleFpvLoop();
+          }
+        } catch (_) {}
+      }, 1100);
 
       function setVisionReadout(text, metaTag, clsName) {
         const el = $('visionAutoText');
@@ -1284,6 +1534,7 @@
 
       async function emergencyStop() {
         if (simTimer) clearInterval(simTimer);
+        releaseJoystick(false);
         core.setRoverState('stopped', 0);
         speak('战车已执行紧急制动。');
         if (state.bridgeOnline) {
@@ -1293,25 +1544,200 @@
         }
       }
       $('btnEmergencyStop').addEventListener('click', emergencyStop);
+      $('btnJoyHalt').addEventListener('click', emergencyStop);
 
-      function sendManual(cmd) {
-        if (cmd === 'stop') return emergencyStop();
-        const btn = document.querySelector(`[data-drive="${cmd}"]`);
-        if (btn) { btn.classList.add('lit'); setTimeout(() => btn.classList.remove('lit'), 220); }
-        if (state.bridgeOnline) bridgeCall('/api/rover/manual', { cmd, duration_ms: 480 }).catch(() => {});
+      // ===== 虚拟比例手柄 + 物理 USB/蓝牙手柄 + WASD 统一比例动力引擎 =====
+      const joyPad = $('joyPad');
+      const joyKnob = $('joyKnob');
+      const joyVecLine = $('joyVecLine');
+      const JOY_MAX_R = 30;
+      const JOY_DEADZONE = 0.08;
+      const joyState = { pointerId: null, vx: 0, vz: 0, nx: 0, ny: 0, active: false, hbTimer: null, lastSentAt: 0 };
+
+      function renderJoystickUI(nx, ny, vx, vz, active) {
+        const px = nx * JOY_MAX_R;
+        const py = ny * JOY_MAX_R;
+        joyKnob.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0)`;
+        joyVecLine.setAttribute('x2', (43 + px).toFixed(1));
+        joyVecLine.setAttribute('y2', (43 + py).toFixed(1));
+        joyPad.classList.toggle('active', active);
+
+        const mag = Math.min(1, Math.hypot(nx, ny));
+        const pct = active ? Math.round(mag * 100) : 0;
+        $('joyThrottleVal').textContent = `${pct}%`;
+        $('joyThrottleBar').style.width = `${pct}%`;
+        $('joyVxVal').textContent = `${vx >= 0 ? '+' : ''}${vx.toFixed(2)} m/s`;
+        $('joyVzVal').textContent = `${vz >= 0 ? '+' : ''}${vz.toFixed(2)} r/s`;
       }
-      document.querySelectorAll('[data-drive]').forEach((b) => {
-        b.addEventListener('click', () => sendManual(b.dataset.drive));
+
+      function pushJoystickToBridge(forceNow) {
+        if (!state.bridgeOnline) return;
+        const now = performance.now();
+        if (!forceNow && now - joyState.lastSentAt < 95) return;
+        joyState.lastSentAt = now;
+        const payload = joyState.active
+          ? { cmd: 'joystick', vx_mps: Number(joyState.vx.toFixed(3)), vz_rads: Number(joyState.vz.toFixed(3)), duration_ms: 340 }
+          : { cmd: 'stop', vx_mps: 0, vz_rads: 0, duration_ms: 200 };
+        bridgeCall('/api/rover/manual', payload).catch(() => {});
+      }
+
+      function applyJoystickNormalized(rawNx, rawNy) {
+        let len = Math.hypot(rawNx, rawNy);
+        let nx = rawNx, ny = rawNy;
+        if (len > 1) { nx /= len; ny /= len; len = 1; }
+        if (len < JOY_DEADZONE) {
+          if (joyState.active) releaseJoystick(true);
+          else renderJoystickUI(0, 0, 0, 0, false);
+          return;
+        }
+        const scaled = (len - JOY_DEADZONE) / (1 - JOY_DEADZONE);
+        const effNx = (nx / len) * scaled;
+        const effNy = (ny / len) * scaled;
+        // 向上推 (-ny) = 前进 (+vx)，向左推 (-nx) = 左转 (+vz)
+        const vx = -effNy * state.maxVx;
+        const vz = -effNx * state.maxVz;
+        joyState.nx = nx; joyState.ny = ny;
+        joyState.vx = vx; joyState.vz = vz;
+        joyState.active = true;
+
+        renderJoystickUI(nx, ny, vx, vz, true);
+        core.applyJoystickVector(vx, vz);
+        const wl = Math.round((vx - vz * 0.0875) * 1000);
+        const wr = Math.round((vx + vz * 0.0875) * 1000);
+        $('mEncoder').textContent = `${wl} / ${wr}`;
+        $('roverMotorCmd').textContent = `JOY ${Math.round(scaled * 100)}%`;
+
+        pushJoystickToBridge(false);
+        if (!joyState.hbTimer) {
+          joyState.hbTimer = setInterval(() => {
+            if (joyState.active) {
+              core.applyJoystickVector(joyState.vx, joyState.vz);
+              pushJoystickToBridge(true);
+            }
+          }, 110);
+        }
+      }
+
+      function releaseJoystick(sendStop) {
+        const wasActive = joyState.active;
+        joyState.pointerId = null;
+        joyState.nx = 0; joyState.ny = 0;
+        joyState.vx = 0; joyState.vz = 0;
+        joyState.active = false;
+        if (joyState.hbTimer) { clearInterval(joyState.hbTimer); joyState.hbTimer = null; }
+        renderJoystickUI(0, 0, 0, 0, false);
+        core.applyJoystickVector(0, 0);
+        if (wasActive) {
+          $('mEncoder').textContent = '0 / 0';
+          $('roverMotorCmd').textContent = 'HOLD';
+        }
+        if (sendStop && wasActive) pushJoystickToBridge(true);
+      }
+
+      function joyPointFromEvent(e) {
+        const rect = joyPad.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        return [(e.clientX - cx) / JOY_MAX_R, (e.clientY - cy) / JOY_MAX_R];
+      }
+
+      joyPad.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        joyState.pointerId = e.pointerId;
+        try { joyPad.setPointerCapture(e.pointerId); } catch (_) {}
+        const [nx, ny] = joyPointFromEvent(e);
+        applyJoystickNormalized(nx, ny);
+      });
+      joyPad.addEventListener('pointermove', (e) => {
+        if (joyState.pointerId !== e.pointerId) return;
+        const [nx, ny] = joyPointFromEvent(e);
+        applyJoystickNormalized(nx, ny);
+      });
+      const endJoyPointer = (e) => {
+        if (joyState.pointerId !== null && (!e || joyState.pointerId === e.pointerId)) {
+          releaseJoystick(true);
+        }
+      };
+      joyPad.addEventListener('pointerup', endJoyPointer);
+      joyPad.addEventListener('pointercancel', endJoyPointer);
+      joyPad.addEventListener('lostpointercapture', endJoyPointer);
+
+      $('btnSpeedGear').addEventListener('click', () => {
+        state.slowGear = !state.slowGear;
+        state.maxVx = state.slowGear ? 0.30 : 0.60;
+        state.maxVz = state.slowGear ? 1.00 : 1.60;
+        $('btnSpeedGear').textContent = state.slowGear ? 'SLOW 0.3m/s' : 'STD 0.6m/s';
+        showToast(state.slowGear ? '已切换室内精调慢速档（0.30 m/s）' : '已切换标准巡航档（0.60 m/s）');
       });
 
+      // WASD 键盘同步驱动虚拟摇杆 + Space 急停
+      const heldKeys = new Set();
+      function syncKeyboardJoy() {
+        if (joyState.pointerId !== null) return;
+        const nx = (heldKeys.has('d') ? 1 : 0) - (heldKeys.has('a') ? 1 : 0);
+        const ny = (heldKeys.has('s') ? 1 : 0) - (heldKeys.has('w') ? 1 : 0);
+        if (nx === 0 && ny === 0) {
+          if (joyState.active) releaseJoystick(true);
+        } else {
+          applyJoystickNormalized(nx * 0.85, ny * 0.85);
+        }
+      }
       window.addEventListener('keydown', (e) => {
         const tag = (document.activeElement?.tagName || '').toLowerCase();
         if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
         if (document.querySelector('.modal-mask.open')) return;
-        const map = { w: 'forward', s: 'backward', a: 'left', d: 'right', ' ': 'stop' };
-        const cmd = map[e.key.toLowerCase()];
-        if (cmd) { e.preventDefault(); sendManual(cmd); }
+        const k = e.key.toLowerCase();
+        if (k === ' ') { e.preventDefault(); heldKeys.clear(); return emergencyStop(); }
+        if (k === 'w' || k === 'a' || k === 's' || k === 'd') {
+          e.preventDefault();
+          heldKeys.add(k);
+          syncKeyboardJoy();
+        }
       });
+      window.addEventListener('keyup', (e) => {
+        const k = e.key.toLowerCase();
+        if (heldKeys.delete(k)) syncKeyboardJoy();
+      });
+      window.addEventListener('blur', () => {
+        if (heldKeys.size) { heldKeys.clear(); releaseJoystick(true); }
+      });
+
+      // 原生 USB / 蓝牙实体手柄支持（Xbox / PS / Switch Pro）
+      let gamepadConnected = false;
+      let gamepadWasDriving = false;
+      window.addEventListener('gamepadconnected', (e) => {
+        gamepadConnected = true;
+        $('gamepadBadge').textContent = 'GAMEPAD LIVE';
+        $('gamepadBadge').classList.add('live');
+        showToast(`已接入物理手柄：${(e.gamepad?.id || 'Controller').slice(0, 22)}`);
+      });
+      window.addEventListener('gamepaddisconnected', () => {
+        gamepadConnected = false;
+        $('gamepadBadge').textContent = '拖拽 / WASD / 手柄';
+        $('gamepadBadge').classList.remove('live');
+        if (gamepadWasDriving) { gamepadWasDriving = false; releaseJoystick(true); }
+      });
+      (function pollGamepadLoop() {
+        if (gamepadConnected && navigator.getGamepads && joyState.pointerId === null && heldKeys.size === 0) {
+          const pads = navigator.getGamepads();
+          const gp = Array.from(pads || []).find(Boolean);
+          if (gp) {
+            const ax = Number(gp.axes?.[0] || 0);
+            const ay = Number(gp.axes?.[1] || 0);
+            if (gp.buttons?.[1]?.pressed) {
+              emergencyStop();
+              gamepadWasDriving = false;
+            } else if (Math.hypot(ax, ay) > 0.12) {
+              gamepadWasDriving = true;
+              applyJoystickNormalized(ax, ay);
+            } else if (gamepadWasDriving) {
+              gamepadWasDriving = false;
+              releaseJoystick(true);
+            }
+          }
+        }
+        requestAnimationFrame(pollGamepadLoop);
+      })();
 
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       let rec = null;

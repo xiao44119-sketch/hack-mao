@@ -308,6 +308,56 @@
     scanConeWire.position.copy(scanCone.position);
     catHead.add(scanCone, scanConeWire);
 
+    // 车头前方悬浮 3D 前视全息投影屏（实时映射松果 CAM / X5 第一人称画面）
+    const fpvCanvas = document.createElement('canvas');
+    fpvCanvas.width = 320;
+    fpvCanvas.height = 214;
+    const fpvCtx = fpvCanvas.getContext('2d');
+    const fpvTex = new THREE.CanvasTexture(fpvCanvas);
+    fpvTex.minFilter = THREE.LinearFilter;
+    fpvTex.magFilter = THREE.LinearFilter;
+
+    const fpvGroup = new THREE.Group();
+    fpvGroup.position.set(1.78, 1.24, 0);
+    fpvGroup.rotation.y = Math.PI / 2;
+
+    const fpvGeo = new THREE.PlaneGeometry(1.32, 0.88);
+    const fpvMat = new THREE.MeshBasicMaterial({
+      map: fpvTex, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false,
+    });
+    const fpvScreen = new THREE.Mesh(fpvGeo, fpvMat);
+    fpvGroup.add(fpvScreen);
+
+    const fpvFrameMat = new THREE.LineBasicMaterial({
+      color: 0x38e2ff, transparent: true, opacity: 0.56, blending: THREE.AdditiveBlending,
+    });
+    const fpvFrame = new THREE.LineSegments(new THREE.EdgesGeometry(fpvGeo), fpvFrameMat);
+    fpvGroup.add(fpvFrame);
+
+    const fpvOuterGeo = new THREE.PlaneGeometry(1.42, 0.98);
+    const fpvOuterFrame = new THREE.LineSegments(new THREE.EdgesGeometry(fpvOuterGeo), new THREE.LineBasicMaterial({
+      color: 0xffbe55, transparent: true, opacity: 0.30, blending: THREE.AdditiveBlending,
+    }));
+    fpvOuterFrame.position.z = -0.02;
+    fpvGroup.add(fpvOuterFrame);
+    root.add(fpvGroup);
+
+    // 从松果镜头连向 3D 全息屏四角的投影光线束
+    const rayVerts = [
+      0.38, 1.09, 0,  1.78, 1.68, -0.66,
+      0.38, 1.09, 0,  1.78, 1.68,  0.66,
+      0.38, 1.09, 0,  1.78, 0.80, -0.66,
+      0.38, 1.09, 0,  1.78, 0.80,  0.66,
+    ];
+    const fpvRayMat = new THREE.LineBasicMaterial({
+      color: 0x38e2ff, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false,
+    });
+    const fpvRays = new THREE.LineSegments(
+      new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(rayVerts, 3)),
+      fpvRayMat
+    );
+    root.add(fpvRays);
+
     // 头顶悬浮发光香槟金光环（Halo）
     const catHalo = new THREE.Mesh(new THREE.TorusGeometry(0.205, 0.017, 10, 44), matHalo);
     catHalo.rotation.x = Math.PI / 2;
@@ -321,7 +371,7 @@
     localRim.position.set(-1.35, 1.35, -1.25);
     root.add(localKey, localRim);
 
-    return { root, wheels, catHead, catHalo, roverConeMat, lensRing };
+    return { root, wheels, catHead, catHalo, roverConeMat, lensRing, fpvCanvas, fpvCtx, fpvTex, fpvMat, fpvFrameMat, fpvRayMat, fpvGroup };
   }
 
   class JarvisBountyCore {
@@ -349,6 +399,10 @@
       this.mouse = { x: 0, y: 0 };
       this.pointer = { down: false, x: 0, y: 0, rotX: 0.08, rotY: 0, targetRotX: 0.08, targetRotY: 0 };
       this.chaseOrbit = { yaw: 0, pitch: 0, targetYaw: 0, targetPitch: 0 };
+      this.joy = { vx: 0, vz: 0, active: false, lastTs: 0 };
+      this.manualPose = { active: false, x: -2.8, z: 1.75, yaw: 0.53 };
+      this.fpvActive = false;
+      this.fpvHasFrame = false;
 
       this._initScene();
       this._buildUpperCore();
@@ -584,6 +638,14 @@
       this.catHalo = builtRover.catHalo;
       this.roverConeMat = builtRover.roverConeMat;
       this.catLensMat = builtRover.lensRing.material;
+      this.fpvCanvas = builtRover.fpvCanvas;
+      this.fpvCtx = builtRover.fpvCtx;
+      this.fpvTex = builtRover.fpvTex;
+      this.fpvMat = builtRover.fpvMat;
+      this.fpvFrameMat = builtRover.fpvFrameMat;
+      this.fpvRayMat = builtRover.fpvRayMat;
+      this.fpvGroup = builtRover.fpvGroup;
+      this._drawFpvStandby();
 
       // 3D 目标锁定信标柱 + 悬浮发光几何星核球（与 IP 16:9 画面呼应！）
       this.targetBeacon = new THREE.Group();
@@ -674,6 +736,9 @@
 
     setRoverState(state, bearingDeg) {
       this.roverState = state || 'idle';
+      if (state === 'searching' || state === 'locked' || state === 'approaching' || state === 'arrived') {
+        this.manualPose.active = false;
+      }
       if (typeof bearingDeg === 'number') this.telemetry.bearingDeg = bearingDeg;
       if (state === 'searching') {
         this.setSpectrum('cyan');
@@ -700,6 +765,114 @@
     }
 
     triggerBurst() { this.pulseBoost = 1.4; }
+
+    _drawFpvStandby() {
+      if (!this.fpvCtx || !this.fpvCanvas) return;
+      const ctx = this.fpvCtx;
+      const w = this.fpvCanvas.width, h = this.fpvCanvas.height;
+      ctx.clearRect(0, 0, w, h);
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, 'rgba(6, 20, 34, 0.86)');
+      grad.addColorStop(1, 'rgba(3, 10, 18, 0.92)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(56, 226, 255, 0.24)';
+      ctx.lineWidth = 1;
+      for (let x = 32; x < w; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+      for (let y = 32; y < h; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+      ctx.strokeStyle = 'rgba(255, 190, 85, 0.72)';
+      ctx.lineWidth = 2;
+      const cx = w / 2, cy = h / 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 28, 0, Math.PI * 2);
+      ctx.moveTo(cx - 42, cy); ctx.lineTo(cx - 14, cy);
+      ctx.moveTo(cx + 14, cy); ctx.lineTo(cx + 42, cy);
+      ctx.moveTo(cx, cy - 42); ctx.lineTo(cx, cy - 14);
+      ctx.moveTo(cx, cy + 14); ctx.lineTo(cx, cy + 42);
+      ctx.stroke();
+      ctx.fillStyle = '#38e2ff';
+      ctx.font = '700 12px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('PINEACAM FPV // STANDBY', cx, 28);
+      ctx.fillStyle = 'rgba(255, 233, 190, 0.72)';
+      ctx.font = '600 10px monospace';
+      ctx.fillText('3D HOLOGRAPHIC OPTIC LINK', cx, h - 18);
+      if (this.fpvTex) this.fpvTex.needsUpdate = true;
+    }
+
+    setFpvActive(active) {
+      this.fpvActive = Boolean(active);
+      if (!this.fpvActive) {
+        this.fpvHasFrame = false;
+        this._drawFpvStandby();
+      }
+    }
+
+    updateFpvFrame(imgEl, sourceLabel) {
+      if (!this.fpvCtx || !this.fpvCanvas || !imgEl) return;
+      const ctx = this.fpvCtx;
+      const w = this.fpvCanvas.width, h = this.fpvCanvas.height;
+      try {
+        ctx.drawImage(imgEl, 0, 0, w, h);
+        // 细微星港光学准星角标（无遮挡字幕）
+        ctx.strokeStyle = 'rgba(56, 226, 255, 0.85)';
+        ctx.lineWidth = 2;
+        const m = 10, len = 18;
+        ctx.beginPath();
+        ctx.moveTo(m, m + len); ctx.lineTo(m, m); ctx.lineTo(m + len, m);
+        ctx.moveTo(w - m - len, m); ctx.lineTo(w - m, m); ctx.lineTo(w - m, m + len);
+        ctx.moveTo(m, h - m - len); ctx.lineTo(m, h - m); ctx.lineTo(m + len, h - m);
+        ctx.moveTo(w - m - len, h - m); ctx.lineTo(w - m, h - m); ctx.lineTo(w - m, h - m - len);
+        ctx.stroke();
+        // 中心准星十字
+        ctx.strokeStyle = 'rgba(255, 190, 85, 0.55)';
+        ctx.lineWidth = 1.2;
+        const cx = w / 2, cy = h / 2;
+        ctx.beginPath();
+        ctx.moveTo(cx - 12, cy); ctx.lineTo(cx - 4, cy);
+        ctx.moveTo(cx + 4, cy); ctx.lineTo(cx + 12, cy);
+        ctx.moveTo(cx, cy - 12); ctx.lineTo(cx, cy - 4);
+        ctx.moveTo(cx, cy + 4); ctx.lineTo(cx, cy + 12);
+        ctx.stroke();
+        // 右上角极小信号源指示
+        if (sourceLabel) {
+          ctx.fillStyle = 'rgba(3, 8, 16, 0.65)';
+          ctx.fillRect(w - 118, 8, 108, 18);
+          ctx.fillStyle = '#38e2ff';
+          ctx.font = '700 10px monospace';
+          ctx.textAlign = 'right';
+          ctx.fillText(String(sourceLabel).toUpperCase(), w - 14, 21);
+        }
+        this.fpvActive = true;
+        this.fpvHasFrame = true;
+        if (this.fpvTex) this.fpvTex.needsUpdate = true;
+      } catch (_) {}
+    }
+
+    applyJoystickVector(vxMps, vzRads) {
+      const vx = clamp(Number(vxMps) || 0, -0.8, 0.8);
+      const vz = clamp(Number(vzRads) || 0, -2.0, 2.0);
+      const moving = Math.abs(vx) > 0.008 || Math.abs(vz) > 0.008;
+      this.joy.vx = vx;
+      this.joy.vz = vz;
+      this.joy.active = moving;
+      if (moving) {
+        this.joy.lastTs = performance.now();
+        if (!this.manualPose.active && this.roverNode) {
+          this.manualPose.x = this.roverNode.position.x;
+          this.manualPose.z = this.roverNode.position.z;
+          this.manualPose.yaw = this.roverNode.rotation.y;
+          this.manualPose.active = true;
+        }
+        // 即时更新左右差速轮速供上层星核与动画响应
+        this.telemetry.wheelLeftMms = Math.round((vx - vz * 0.095) * 1000);
+        this.telemetry.wheelRightMms = Math.round((vx + vz * 0.095) * 1000);
+        this.pulseBoost = Math.max(this.pulseBoost, Math.min(0.65, (Math.abs(vx) + Math.abs(vz) * 0.3) * 0.7));
+      } else {
+        this.telemetry.wheelLeftMms = 0;
+        this.telemetry.wheelRightMms = 0;
+      }
+    }
 
     _bindEvents() {
       this._onResize = () => {
@@ -760,16 +933,16 @@
         const rx = this.roverNode.position.x;
         const ry = this.stageGroup.position.y + this.roverNode.position.y;
         const rz = this.roverNode.position.z;
-        // 以车头朝向为基准取正面右前 3/4 英雄视角，拖拽可 360° 环视 3D 猫猫 MOSS 战车
+        // 以车头朝向为基准取右前 3/4 宽幅英雄视角，同屏清晰展示猫猫战车 + 悬浮 3D 前视全息屏
         const baseHeading = -this.roverNode.rotation.y;
-        const orbitAngle = baseHeading + 0.62 + this.chaseOrbit.yaw + Math.sin(t * 0.42) * 0.12;
-        const orbitDist = clamp(4.15 + this.zoomOffset * 0.32 + (window.innerWidth < 768 ? 1.0 : 0), 2.3, 7.6);
+        const orbitAngle = baseHeading + 0.96 + this.chaseOrbit.yaw + Math.sin(t * 0.42) * 0.10;
+        const orbitDist = clamp(4.85 + this.zoomOffset * 0.32 + (window.innerWidth < 768 ? 1.0 : 0), 2.5, 8.0);
         this.camTgt.set(
           rx + Math.cos(orbitAngle) * orbitDist,
-          ry + 1.38 + this.chaseOrbit.pitch * 1.4,
+          ry + 1.56 + this.chaseOrbit.pitch * 1.4,
           rz + Math.sin(orbitAngle) * orbitDist
         );
-        this.lookTgt.set(rx + Math.cos(baseHeading) * 0.28, ry + 0.78, rz + Math.sin(baseHeading) * 0.28);
+        this.lookTgt.set(rx + Math.cos(baseHeading) * 0.72, ry + 0.95, rz + Math.sin(baseHeading) * 0.72);
       }
       this.camCur.lerp(this.camTgt, camK);
       this.lookCur.lerp(this.lookTgt, camK);
@@ -849,32 +1022,71 @@
         rg.rotation.z += dt * rg.userData.spd * (1 + this.currentExpand * 0.8 + speedNorm * 0.8);
       }
 
-      // 下层 3D 孪生战车真实空间位移与转向动画！
+      // 下层 3D 孪生战车真实空间位移与转向动画（支持虚拟比例手柄实时遥感驱动 + 自主追踪模式）
       const scanActive = this.roverState === 'searching' || this.roverState === 'locked' || this.roverState === 'approaching';
       this.radarSweepMat.opacity = lerp(this.radarSweepMat.opacity, scanActive ? 0.16 : 0.0, 0.08);
       this.radarSweep.rotation.z -= dt * (this.roverState === 'searching' ? 2.2 : 1.0);
 
-      const distNorm = clamp((3.4 - clamp(this.telemetry.distanceM, 0.45, 3.4)) / 2.95, 0, 1);
-      const startX = -2.8, startZ = 1.75;
-      const endX = 0.65, endZ = 0.05;
-      const parkedAtStart = this.roverState === 'idle' || this.roverState === 'stopped';
-      const wantX = parkedAtStart ? startX : lerp(startX, endX, distNorm);
-      const wantZ = parkedAtStart ? startZ : lerp(startZ, endZ, distNorm);
-      this.roverNode.position.x = lerp(this.roverNode.position.x, wantX, 0.08);
-      this.roverNode.position.z = lerp(this.roverNode.position.z, wantZ, 0.08);
-
-      const targetAngle = Math.atan2(-(this.targetBeacon.position.z - this.roverNode.position.z), this.targetBeacon.position.x - this.roverNode.position.x);
-      if (this.roverState === 'searching') {
-        this.roverNode.rotation.y += dt * 1.8;
-      } else {
-        this.roverNode.rotation.y = lerp(this.roverNode.rotation.y, targetAngle, 0.1);
+      const joyFresh = this.joy.active && (performance.now() - this.joy.lastTs < 950);
+      if (joyFresh) {
+        this.manualPose.yaw += this.joy.vz * dt * 1.35;
+        const step = this.joy.vx * dt * 4.2;
+        this.manualPose.x = clamp(this.manualPose.x + Math.cos(this.manualPose.yaw) * step, -6.8, 6.8);
+        this.manualPose.z = clamp(this.manualPose.z - Math.sin(this.manualPose.yaw) * step, -6.4, 6.4);
       }
 
-      const wheelSpin = (this.roverState === 'searching' || this.roverState === 'locked' || this.roverState === 'approaching') ? 4.2 : 0;
-      this.roverWheels.forEach((w) => { w.rotation.z -= dt * wheelSpin; });
+      if (this.manualPose.active) {
+        this.roverNode.position.x = lerp(this.roverNode.position.x, this.manualPose.x, 0.18);
+        this.roverNode.position.z = lerp(this.roverNode.position.z, this.manualPose.z, 0.18);
+        this.roverNode.rotation.y = lerp(this.roverNode.rotation.y, this.manualPose.yaw, 0.22);
+      } else {
+        const distNorm = clamp((3.4 - clamp(this.telemetry.distanceM, 0.45, 3.4)) / 2.95, 0, 1);
+        const startX = -2.8, startZ = 1.75;
+        const endX = 0.65, endZ = 0.05;
+        const parkedAtStart = this.roverState === 'idle' || this.roverState === 'stopped';
+        const wantX = parkedAtStart ? startX : lerp(startX, endX, distNorm);
+        const wantZ = parkedAtStart ? startZ : lerp(startZ, endZ, distNorm);
+        this.roverNode.position.x = lerp(this.roverNode.position.x, wantX, 0.08);
+        this.roverNode.position.z = lerp(this.roverNode.position.z, wantZ, 0.08);
+
+        const targetAngle = Math.atan2(-(this.targetBeacon.position.z - this.roverNode.position.z), this.targetBeacon.position.x - this.roverNode.position.x);
+        if (this.roverState === 'searching') {
+          this.roverNode.rotation.y += dt * 1.8;
+        } else {
+          this.roverNode.rotation.y = lerp(this.roverNode.rotation.y, targetAngle, 0.1);
+        }
+      }
+
+      if (joyFresh) {
+        const rightSpd = (this.joy.vx + this.joy.vz * 0.16) * 14.0;
+        const leftSpd = (this.joy.vx - this.joy.vz * 0.16) * 14.0;
+        this.roverWheels.forEach((w, idx) => {
+          w.rotation.z -= dt * (idx < 2 ? rightSpd : leftSpd);
+        });
+      } else {
+        const wheelSpin = (this.roverState === 'searching' || this.roverState === 'locked' || this.roverState === 'approaching') ? 4.2 : 0;
+        this.roverWheels.forEach((w) => { w.rotation.z -= dt * wheelSpin; });
+      }
+
+      // 3D 前视全息屏呼吸与激活亮度过渡
+      if (this.fpvMat) {
+        const wantOp = (this.fpvActive && this.fpvHasFrame) ? 0.94 : (this.fpvActive ? 0.48 : 0.20);
+        this.fpvMat.opacity = lerp(this.fpvMat.opacity, wantOp, 0.12);
+      }
+      if (this.fpvFrameMat) {
+        this.fpvFrameMat.opacity = lerp(this.fpvFrameMat.opacity, this.fpvHasFrame ? 0.92 : 0.40, 0.12);
+      }
+      if (this.fpvRayMat) {
+        this.fpvRayMat.opacity = lerp(this.fpvRayMat.opacity, this.fpvHasFrame ? 0.34 : 0.12, 0.12);
+      }
+      if (this.fpvGroup) {
+        this.fpvGroup.position.y = 1.24 + Math.sin(t * 2.2) * 0.025;
+      }
+
       if (this.catHead) {
         this.catHead.position.y = 0.68 + Math.sin(t * 2.6) * 0.018;
-        this.catHead.rotation.y = Math.sin(t * 1.35) * (this.roverState === 'searching' ? 0.26 : 0.11);
+        const steerLook = joyFresh ? clamp(this.joy.vz * 0.26, -0.38, 0.38) : Math.sin(t * 1.35) * (this.roverState === 'searching' ? 0.26 : 0.11);
+        this.catHead.rotation.y = lerp(this.catHead.rotation.y, steerLook, 0.16);
         this.catHead.rotation.z = Math.sin(t * 1.9) * 0.04;
       }
       if (this.catHalo) {
