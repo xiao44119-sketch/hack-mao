@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>贾维斯·具身版 · 数字孪生</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- 单通道 3D 画布：暖金琥珀神经元全息球 -->
+  <canvas id="neural"></canvas>
+
+  <!-- 顶部状态条 -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot" id="statusDot"></span>
+      <span class="name">贾维斯</span>
+      <span class="sub">JARVIS · 具身版</span>
+    </div>
+    <div class="link-state" id="linkState">数字分身 · 待连接</div>
+  </header>
+
+  <!-- 左侧状态面板（零叠框：绝对定位在画布上层，各占独立区域） -->
+  <aside class="panel panel-left">
+    <div class="panel-title">神经状态</div>
+    <div class="metric">
+      <span class="label">光谱</span>
+      <span class="value" id="mSpectrum">琥珀</span>
+    </div>
+    <div class="metric">
+      <span class="label">情绪</span>
+      <span class="value" id="mMood">待机</span>
+    </div>
+    <div class="metric">
+      <span class="label">神经活性</span>
+      <span class="value" id="mActivity">55%</span>
+    </div>
+    <div class="bar"><div class="bar-fill" id="activityBar"></div></div>
+    <div class="metric">
+      <span class="label">头部朝向</span>
+      <span class="value" id="mHead">90°</span>
+    </div>
+  </aside>
+
+  <!-- 右侧模块说明 -->
+  <aside class="panel panel-right">
+    <div class="panel-title">虚实跨界联动</div>
+    <p class="desc">松果 CAM 是他的感官；<br />舵机与灯环是他的肢体；<br />这颗琥珀神经元是他的数字灵魂。</p>
+    <div class="legend">
+      <div><i class="sw amber"></i>琥珀 · 思考</div>
+      <div><i class="sw cyan"></i>冰青 · 聆听</div>
+      <div><i class="sw crimson"></i>赤金 · 兴奋</div>
+    </div>
+  </aside>
+
+  <!-- 底部控制条 -->
+  <footer class="bottombar">
+    <button class="btn" data-mood="listening">聆听</button>
+    <button class="btn" data-mood="thinking">思考</button>
+    <button class="btn" data-mood="excited">兴奋</button>
+    <button class="btn btn-accent" id="btnPulse">展开蓝图</button>
+    <div class="hint" id="hint">点击按钮模拟硬件状态 · 连接板端后自动同步</div>
+  </footer>
+
+  <script src="js/neural-core.js"></script>
+</body>
+</html>
