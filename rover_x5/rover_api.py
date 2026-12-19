@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-贾维斯 · 具身悬赏战车 — 地瓜 RDK X5 车端控制服务端
+小猫 MOSS· 具身悬赏战车 — 地瓜 RDK X5 车端控制服务端
 集成 WHEELTEC R1/C30D 双协议下位机驱动 (APP 9600bps / ROS 115200bps / SIM) + 多策略视觉追踪器。
 
 快速启动示例：
@@ -569,7 +569,7 @@ def make_handler(ctrl: RoverController):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="贾维斯悬赏战车 — 地瓜 RDK X5 + C30D 车端 API")
+    parser = argparse.ArgumentParser(description="小猫 MOSS悬赏战车 — 地瓜 RDK X5 + C30D 车端 API")
     parser.add_argument("--host", default="0.0.0.0")
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--driver", choices=["sim", "app", "ros"], default="sim", help="C30D 底盘驱动模式")

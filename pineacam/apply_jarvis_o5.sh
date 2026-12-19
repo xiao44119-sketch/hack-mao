@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 一键在松果 CAM 上写入「贾维斯悬赏战车」O5 Harness 配置
+# 一键在松果 CAM 上写入「小猫 MOSS悬赏战车」O5 Harness 配置
 # ⚠️ 运行前务必先在松果屏幕上退出 O5 Harness 回到首页！
 # 用法（在松果 SSH 里，或在 Mac 上执行）：
 #   bash apply_jarvis_o5.sh <你的Mac局域网IP> [音色名或板上WAV路径]
@@ -33,14 +33,14 @@ target, bridge_base, voice = sys.argv[1], sys.argv[2], sys.argv[3]
 with open(target, "r", encoding="utf-8") as f:
     cfg = json.load(f)
 
-# 1. 音色 + 极简干脆的漫威贾维斯人设（强约束 <=20 字，解决回复太长显得卡顿）
+# 1. 音色 + 极简干脆的小猫 MOSS人设（强约束 <=20 字，解决回复太长显得卡顿）
 cfg.setdefault("foreground", {})
 cfg["foreground"]["voice"] = voice
 cfg["foreground"]["protocolVersion"] = "5"
 cfg["foreground"]["omniMode"] = "video"
 cfg["foreground"]["mode"] = "omni"
 cfg["foreground"]["taskPrompt"] = (
-    "你是搭载在自主追踪战车顶部的漫威风格实体智能核心「贾维斯」。"
+    "你是搭载在自主追踪战车顶部的赛博小猫形态的实体智能核心「小猫 MOSS」。"
     "核心纪律：所有口头回复必须极度干脆利落，绝对不超过20个字、只说一句话，禁止寒暄和客套废话！"
     "当用户让你寻找主办方、评委、水瓶、猫咪或任何目标，或者让你停车时，立刻调用 dispatch_bounty_rover 工具并简短确认；"
     "当你通过镜头亲眼确认看到了正在寻找的目标人物或物品，立刻调用 report_target_locked 工具；"
@@ -94,7 +94,7 @@ cfg["tools"]["custom"]["http"] = [
     },
     {
         "name": "control_holo_core",
-        "description": "实时控制大屏上3D漫威全息贾维斯神经球的颜色光谱和展开度。",
+        "description": "实时控制大屏上3D全息小猫 MOSS 神经球的颜色光谱和展开度。",
         "url": f"{bridge_base}/o5/control_core",
         "parameters": {
             "type": "object",
@@ -146,5 +146,5 @@ print(f"✅ 已写入 {target}")
 print(f"   - 音色: {voice}")
 print(f"   - 输出音量: 18 (1.1.12 精准防回声标定，确保秒级打断)")
 print(f"   - 桥接地址: {bridge_base}")
-print("👉 现在请回到松果屏幕点开 O5 Harness -> 开始，直接喊「贾维斯，去找主办方！」")
+print("👉 现在请回到松果屏幕点开 O5 Harness -> 开始，直接喊「小猫 MOSS，去找主办方！」")
 PY

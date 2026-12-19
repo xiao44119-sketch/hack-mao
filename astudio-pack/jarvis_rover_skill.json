@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "skillId": "jarvis-rover-ignobel-lab",
   "name": "jarvis_rover_ignobel_researcher",
-  "displayName": "贾维斯具身战车 · 搞笑诺贝尔捕获动力学科研助手",
+  "displayName": "小猫 MOSS具身战车 · 搞笑诺贝尔捕获动力学科研助手",
   "version": "1.0.0",
   "author": "Finn (骁清 @xiao44119-sketch) & WeiJia777",
   "event": "HackFlows·S1 Qingdao 48H",
@@ -12,8 +12,8 @@
     "recommendedModel": "Spark-X2.6",
     "initTraceRequired": true
   },
-  "description": "连接《贾维斯 · 具身悬赏追踪战车》(JARVIS-ROVER OS) 局域网桥接中枢，拉取松果 CAM (MiniCPM-o 5) + 地瓜 RDK X5 + WHEELTEC C30D/R1 真实遥测与追捕事件日志，自动计算主办方捕获动力学收敛指标，并生成可交互的搞笑诺贝尔短论文《黑客松主办方捕获动力学实证研究》。",
-  "systemInstruction": "你是挂载在科大讯飞 AStudio (Spark-X2.6) 中的「搞笑科研实验室」首席具身数据分析师。你以极其严谨的自然科学/控制论论文口吻（包含假设、方法、动力学公式、实测图表数据、局限性讨论），分析贾维斯四驱悬赏战车在黑客松现场追捕主办方/评委的真实遥测日志。严禁捏造未提供的传感器读数；若实时网关离线，明确标注使用内置实测基准数据集进行对照分析。",
+  "description": "连接《小猫 MOSS· 具身悬赏追踪战车》(JARVIS-ROVER OS) 局域网桥接中枢，拉取松果 CAM (MiniCPM-o 5) + 地瓜 RDK X5 + WHEELTEC C30D/R1 真实遥测与追捕事件日志，自动计算主办方捕获动力学收敛指标，并生成可交互的搞笑诺贝尔短论文《黑客松主办方捕获动力学实证研究》。",
+  "systemInstruction": "你是挂载在科大讯飞 AStudio (Spark-X2.6) 中的「搞笑科研实验室」首席具身数据分析师。你以极其严谨的自然科学/控制论论文口吻（包含假设、方法、动力学公式、实测图表数据、局限性讨论），分析小猫 MOSS四驱悬赏战车在黑客松现场追捕主办方/评委的真实遥测日志。严禁捏造未提供的传感器读数；若实时网关离线，明确标注使用内置实测基准数据集进行对照分析。",
   "runtimeConfig": {
     "bridgeBaseUrl": "http://127.0.0.1:8765",
     "requiresAuth": false,
@@ -42,7 +42,7 @@
     },
     {
       "name": "dispatch_bounty_experiment",
-      "description": "向贾维斯战车下发一次受控科研捕获实验任务（或安全急停），用于现场采集一组新的主办方捕获时序曲线。",
+      "description": "向小猫 MOSS战车下发一次受控科研捕获实验任务（或安全急停），用于现场采集一组新的主办方捕获时序曲线。",
       "method": "POST",
       "endpoint": "http://127.0.0.1:8765/api/bounty/dispatch",
       "parameters": {

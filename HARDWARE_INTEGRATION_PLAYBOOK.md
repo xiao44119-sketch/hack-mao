@@ -160,7 +160,7 @@ python3 bridge/bridge_server.py --port 8765 --x5-url http://<X5_IP>:8000
 - **路演 Pitch Deck**：`http://127.0.0.1:8765/pitch/`
 - **车载实时视觉 HUD**：`http://127.0.0.1:8765/api/rover/snapshot.jpg`
 
-### 3. 松果 CAM 注入贾维斯配置（首次或换热点 IP 时执行一次）
+### 3. 松果 CAM 注入小猫 MOSS配置（首次或换热点 IP 时执行一次）
 ```bash
 # 先在松果屏幕退出 O5 Harness 回到首页，然后 SSH 登录（密码 sipeed）
 bash apply_jarvis_o5.sh <MAC_LAN_IP> builtin:zh-male-deep
@@ -189,7 +189,7 @@ curl -s -X POST http://127.0.0.1:8765/api/rover/stop -H 'Content-Type: applicati
 
 ### Tier 1：满血实车自主追击（主方案）
 - **配置**：`--driver app`（或 `ros`）+ `--tracker badge_color`（给主办方递一枚高饱和橙/青色挂绳或胸牌）或 `face_photo` + 松果 O5 全双工语音 + TokenPay 五折真支付。
-- **流程**：评委/主办方对着松果说「贾维斯，去找主办方！」→ 松果调用 `/o5/dispatch_rover` → 3D 大屏切青色扫描态 → R1 实车原地扫描锁定 → 直线逼近到 0.5m 处自动刹停 → 松果镜头复核触发 `/o5/target_locked` 播报毒舌彩蛋台词 + 自动写入 `experiment_runs[]`！
+- **流程**：评委/主办方对着松果说「小猫 MOSS，去找主办方！」→ 松果调用 `/o5/dispatch_rover` → 3D 大屏切青色扫描态 → R1 实车原地扫描锁定 → 直线逼近到 0.5m 处自动刹停 → 松果镜头复核触发 `/o5/target_locked` 播报毒舌彩蛋台词 + 自动写入 `experiment_runs[]`！
 
 ### Tier 2：舞台强逆光 / 人群遮挡半自动副驾接管（秒切兜底）
 - **触发条件**：现场背光过强、镜头被观众脚挡住导致识别抖动。

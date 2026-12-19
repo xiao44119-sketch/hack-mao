@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>贾维斯 · 具身空间操作系统</title>
+  <title>小猫 MOSS· 具身空间操作系统</title>
   <script src="https://tokendance.space/hosting/v1/sdk.js"></script>
   <script src="./assets/lib/three.min.js"></script>
   <script src="./assets/lib/pp/CopyShader.js"></script>
@@ -106,7 +106,7 @@
       width: 7px; height: 7px; border-radius: 50%; background: var(--gold);
       box-shadow: 0 0 10px var(--gold);
     }
-    .brand-cn { font-family: var(--cjk); font-size: 16px; font-weight: 900; letter-spacing: 0.1em; color: #fff; }
+    .brand-cn { font-family: var(--sans); font-size: 16px; font-weight: 900; letter-spacing: 0.06em; color: #fff; white-space: nowrap; }
     .brand-en {
       font-family: var(--mono); font-size: 10px; letter-spacing: 0.22em; color: var(--mut);
       padding-left: 11px; border-left: 1px solid var(--line-2); text-transform: uppercase;
@@ -503,7 +503,7 @@
   <header class="topbar">
     <div class="brand-plate reticle">
       <span class="brand-dot"></span>
-      <span class="brand-cn">贾维斯</span>
+      <span class="brand-cn">小猫 MOSS</span>
       <span class="brand-en">EMBODIED SPATIAL OS</span>
     </div>
 
@@ -667,7 +667,7 @@
         <span class="ds-title" id="dCodename">协议 · 跨越屏幕</span>
         <span class="ds-rank" id="dThreat">PRIORITY S</span>
       </div>
-      <div class="ds-line" id="dSignature">载入目标参考照并下发空间指令，贾维斯将同步激活端侧视觉与四驱实体闭环追踪。</div>
+      <div class="ds-line" id="dSignature">载入目标参考照并下发空间指令，小猫 MOSS将同步激活端侧视觉与四驱实体闭环追踪。</div>
       <div class="ds-line" style="color:var(--mut);" id="dPlan">双脑链路：端侧全双工慢脑语义确认 × 10 TOPS 快脑 30FPS 闭环逼近。</div>
       <div class="ds-speech" id="dSpeech">“屏幕的边界，不该是智能的边界。随时可以出发。”</div>
       <div class="ds-ledger">
@@ -689,13 +689,13 @@
   <footer class="console-dock reticle">
     <div class="console-top" style="display:flex;align-items:center;gap:10px;flex:1.05;min-width:0;">
       <div class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></div>
-      <div class="console-quote" id="jarvisQuote">贾维斯空间操作系统已就绪，拖拽或切换顶栏机位可自由环视三维沙盘。</div>
+      <div class="console-quote" id="jarvisQuote">小猫 MOSS 空间操作系统已就绪，拖拽或切换顶栏机位可自由环视三维沙盘。</div>
     </div>
     <form class="console-form" id="cmdForm">
       <button type="button" class="sq-btn" id="btnMic" title="语音指令">
         <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>
       </button>
-      <input class="console-inp" id="cmdInput" placeholder="直接对话贾维斯（实扣 TokenPay）/ 或说「去找主办方」" />
+      <input class="console-inp" id="cmdInput" placeholder="直接对话小猫 MOSS（实扣 TokenPay）/ 或说「去找主办方」" />
       <button type="submit" class="sq-btn" title="执行" style="border-color:var(--gold-line);color:var(--gold);">
         <svg viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
       </button>
@@ -1287,7 +1287,7 @@
           return dispatchMission(target);
         }
         // 其他任意自然语言直接走 TokenPay 实时付费对话（真实归因 + 实时扣费计数！）
-        $('jarvisQuote').textContent = '贾维斯思考中（TokenPay 实时结算）…';
+        $('jarvisQuote').textContent = '小猫 MOSS思考中（TokenPay 实时结算）…';
         core.triggerBurst();
         try {
           const { reply, billing, mode } = await tp.chatWithJarvis(q, { persona: state.persona });
@@ -1316,7 +1316,7 @@
         ctx.strokeStyle = 'rgba(255, 190, 85, 0.52)'; ctx.lineWidth = 2;
         ctx.strokeRect(24, 24, 912, 492);
         ctx.fillStyle = '#ffbe55'; ctx.font = '700 15px monospace';
-        ctx.fillText('贾维斯 // EMBODIED SPATIAL OS  ·  TACTICAL MISSION CARD', 54, 72);
+        ctx.fillText('小猫 MOSS // EMBODIED SPATIAL OS  ·  TACTICAL MISSION CARD', 54, 72);
         ctx.fillStyle = '#ffffff'; ctx.font = '900 34px "PingFang SC", sans-serif';
         ctx.fillText($('dCodename').textContent, 54, 130);
         ctx.fillStyle = '#38e2ff'; ctx.font = '700 21px "PingFang SC", sans-serif';

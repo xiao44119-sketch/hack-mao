@@ -1,5 +1,5 @@
 /**
- * 贾维斯 · 具身空间操作系统 V4.0 — 双层数字孪生空间 + UnrealBloom 光学辉光 + 三机位电影运镜引擎
+ * 小猫 MOSS· 具身空间操作系统 V4.0 — 双层数字孪生空间 + UnrealBloom 光学辉光 + 三机位电影运镜引擎
  *   上层 (Y=+1.1)：漫威级体积光立体神经元意识主核
  *   下层 (Y=-3.5)：强透视三维极坐标空间沙盘 + 3D 线框四驱战车孪生体 + 目标锁定信标 + 神经脐带光束
  *   三机位切换：core（意识主核） | overwatch（空间俯冲 42°） | chase（贴地追击视角）
@@ -349,7 +349,7 @@
       this.targetBeacon.add(bMesh, this.beaconRing);
       this.stageGroup.add(this.targetBeacon);
 
-      // 连接上层贾维斯意识核与下层 3D 战车的实时神经脐带光束
+      // 连接上层小猫 MOSS意识核与下层 3D 战车的实时神经脐带光束
       this.umbilicalGeo = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 0.85, 0, -2.4, -3.2, 1.4], 3));
       this.umbilicalMat = new THREE.LineBasicMaterial({ color: 0xffbe55, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending });
       this.scene.add(new THREE.Line(this.umbilicalGeo, this.umbilicalMat));

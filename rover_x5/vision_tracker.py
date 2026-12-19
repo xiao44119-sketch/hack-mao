@@ -53,7 +53,7 @@ class TrackResult(NamedTuple):
 
 
 def render_tactical_svg(meta: dict, res: TrackResult) -> bytes:
-    """无 OpenCV 或无摄像头时，实时生成 640x360 贾维斯战术雷达 HUD SVG。"""
+    """无 OpenCV 或无摄像头时，实时生成 640x360 小猫 MOSS战术雷达 HUD SVG。"""
     now = time.time()
     state = html.escape(str(meta.get("state", "idle")).upper())
     target = html.escape(str(meta.get("target_name", "HackFlows 主办方")))

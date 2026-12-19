@@ -2,7 +2,7 @@
  * TokenPay / TokenDance 官方双模统一接入客户端（V4.1 正式绑定版）
  *
  * 绑定应用信息（公开归因标识，无任何私钥）：
- *   - 应用名称：c（贾维斯 · 具身空间操作系统）
+ *   - 应用名称：c（小猫 MOSS· 具身空间操作系统）
  *   - App ID  ：01MA657SZZ0HA2ZH0X05TFC4X1
  *   - App URL ：https://tokendance.space/apps/01MA657SZZ0HA2ZH0X05TFC4X1
  *
@@ -423,10 +423,10 @@
 
     async generateBountyDossier({ targetName, targetClass, targetNote, persona, hasPhoto, signal }) {
       const personaPrompt = {
-        classic: '你是「贾维斯」具身空间操作系统的核心意识，优雅、克制、极具电影科技感。',
-        roast: '你是「贾维斯」锐评模式，言辞锋利精准，充满顶级极客的幽默掌控感。',
-        hype: '你是「贾维斯」战地指挥模式，语言高燃果断，富有大片临场感。',
-      }[persona] || '你是「贾维斯」具身空间操作系统的核心意识。';
+        classic: '你是「小猫 MOSS」具身空间操作系统的核心意识，优雅、克制、极具电影科技感。',
+        roast: '你是「小猫 MOSS」锐评模式，言辞锋利精准，充满顶级极客的幽默掌控感。',
+        hype: '你是「小猫 MOSS」战地指挥模式，语言高燃果断，富有大片临场感。',
+      }[persona] || '你是「小猫 MOSS」具身空间操作系统的核心意识。';
 
       const sysPrompt =
         `${personaPrompt}\n` +
@@ -471,10 +471,10 @@
 
     async chatWithJarvis(prompt, { persona = 'classic', signal } = {}) {
       const personaPrompt = {
-        classic: '你是「贾维斯」具身空间操作系统核心，优雅、克制、电影感十足，回答简洁有力（不超过 60 字）。',
-        roast: '你是「贾维斯」锋锐极客模式，风趣犀利、逻辑精准（不超过 60 字）。',
-        hype: '你是「贾维斯」战地指挥模式，干脆高燃（不超过 60 字）。',
-      }[persona] || '你是「贾维斯」具身空间操作系统核心，回答简洁有力（不超过 60 字）。';
+        classic: '你是「小猫 MOSS」具身空间操作系统核心，优雅、克制、电影感十足，回答简洁有力（不超过 60 字）。',
+        roast: '你是「小猫 MOSS」锋锐极客模式，风趣犀利、逻辑精准（不超过 60 字）。',
+        hype: '你是「小猫 MOSS」战地指挥模式，干脆高燃（不超过 60 字）。',
+      }[persona] || '你是「小猫 MOSS」具身空间操作系统核心，回答简洁有力（不超过 60 字）。';
 
       const res = await this._requestChatCompletion(
         [
@@ -604,9 +604,9 @@
     _buildFallbackDossier(targetName, targetClass, targetNote, persona, hasPhoto) {
       const isVip = /主办|评委|导师|贵宾|嘉宾/.test(targetName);
       const speech = {
-        classic: isVip ? `尊敬的${targetName}，贾维斯已跨越空间精准抵达您面前。` : `目标${targetName}已定位，空间交付任务完成。`,
-        roast: isVip ? `锁定${targetName}——屏幕外的第一声问候，由实体贾维斯亲自送达。` : `已精准捕获${targetName}，全程零偏航。`,
-        hype: isVip ? `坐标锁死！实体贾维斯已跨越全场抵达${targetName}身前！` : `高优先级目标${targetName}锁定完毕，任务达成！`,
+        classic: isVip ? `尊敬的${targetName}，小猫 MOSS已跨越空间精准抵达您面前。` : `目标${targetName}已定位，空间交付任务完成。`,
+        roast: isVip ? `锁定${targetName}——屏幕外的第一声问候，由实体小猫 MOSS亲自送达。` : `已精准捕获${targetName}，全程零偏航。`,
+        hype: isVip ? `坐标锁死！实体小猫 MOSS已跨越全场抵达${targetName}身前！` : `高优先级目标${targetName}锁定完毕，任务达成！`,
       };
       return {
         codename: isVip ? '协议 · 跨越屏幕' : `协议 · 锁定${targetName.slice(0, 4)}`,

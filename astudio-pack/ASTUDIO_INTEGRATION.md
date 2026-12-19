@@ -40,7 +40,7 @@ curl -s http://127.0.0.1:8765/api/state > astudio-pack/live_telemetry_snapshot.j
 在 AStudio 中挂载/引用 `astudio-pack/jarvis_rover_skill.json`（若当前 AStudio 版本使用技能导入菜单，选择 JSON 导入该文件；或直接在对话中通过 `@astudio-pack/jarvis_rover_skill.json` 引用），然后复制粘贴下面这段 **一键科研提示词**：
 
 ```text
-请严格按照 @astudio-pack/jarvis_rover_skill.json 中定义的角色与工具规范，结合 @astudio-pack/live_telemetry_snapshot.json（如不存在则使用 Skill 中的 baselineExperimentDataset 并如实注明），为我们的 HackFlows·S1 具身硬件项目《贾维斯 · 具身悬赏追踪战车 (JARVIS-ROVER OS)》完成以下两项产出：
+请严格按照 @astudio-pack/jarvis_rover_skill.json 中定义的角色与工具规范，结合 @astudio-pack/live_telemetry_snapshot.json（如不存在则使用 Skill 中的 baselineExperimentDataset 并如实注明），为我们的 HackFlows·S1 具身硬件项目《小猫 MOSS· 具身悬赏追踪战车 (JARVIS-ROVER OS)》完成以下两项产出：
 
 1. 【严谨捕获动力学统计分析】
    - 计算平均捕获收敛时间 T_capture、平均逼近速度 v_avg、0.45m 礼貌刹停绝对误差、12V 电池总线平均压降；

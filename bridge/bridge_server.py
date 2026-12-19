@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-贾维斯 · 具身悬赏指挥舱 — 局域网中枢桥接服务 (零依赖 · Python3 标准库)
+小猫 MOSS· 具身悬赏指挥舱 — 局域网中枢桥接服务 (零依赖 · Python3 标准库)
 
 功能：
 1. 静态托管 `../web/` 于 `/` 以及 `../pitch-deck/` 于 `/pitch/`（`/pitch` 自动重定向至 `/pitch/`）；
 2. 接收松果 CAM (O5 Harness) 发来的 `tools.custom.http` POST 指令：
    - POST /o5/dispatch_rover    : 语音下达悬赏目标 → 转发给地瓜 X5 并联动 3D 大屏
-   - POST /o5/control_core      : 语音控制 3D 贾维斯神经球光谱/展开度/雷达模式
+   - POST /o5/control_core      : 语音控制 3D 小猫 MOSS神经球光谱/展开度/雷达模式
    - POST /o5/target_locked     : 松果摄像头看到目标时汇报锁定 → 大屏切换凯旋锁定特效 & 自动落盘实验记录
 3. 完整中继 WHEELTEC R1/C30D 全量硬件遥测（电池电压/低压告警、左右轮编码器 mm/s、IMU 姿态角、驱动/视觉模式），
    并代理 `GET /api/rover/snapshot.jpg` 实时视觉 HUD 画面（离线时内置高拟真 C30D 物理与雷达回退）；
@@ -180,7 +180,7 @@ class JarvisHubState:
             "expand": 0.25,        # 0.0 ~ 1.0
             "radar_active": False,
             "lock_flash": False,
-            "voice_line": "贾维斯具身悬赏指挥舱在线。随时可上传主办方照片或语音下发追踪任务。",
+            "voice_line": "小猫 MOSS具身悬赏指挥舱在线。随时可上传主办方照片或语音下发追踪任务。",
         }
 
         # 车端状态（含完整 WHEELTEC C30D 硬件遥测字段）
@@ -1156,7 +1156,7 @@ def make_handler(hub: JarvisHubState):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="贾维斯悬赏战车 — 局域网桥接枢纽")
+    parser = argparse.ArgumentParser(description="小猫 MOSS悬赏战车 — 局域网桥接枢纽")
     parser.add_argument("--host", default="0.0.0.0")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--x5-url", default="", help="地瓜 RDK X5 地址，如 http://172.20.10.5:8000（留空则走内置仿真）")
