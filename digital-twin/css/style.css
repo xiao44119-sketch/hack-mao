@@ -1,0 +1,71 @@
+/* hack-mao · 数字孪生 · 零叠框 + 60FPS · 桌面1440×900 / 手机390×844 */
+:root{
+  --amber:#ffaa28; --amber-soft:#ffd27a; --cyan:#28dcff; --crimson:#ff3c46;
+  --bg:#05070d; --panel:rgba(12,16,26,.62); --line:rgba(255,170,40,.18);
+  --text:#f5e7cf; --muted:#9aa4b5;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);
+  font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#neural{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+
+/* 顶栏：占顶部独立带 */
+.topbar{position:fixed;z-index:10;top:0;left:0;right:0;height:64px;
+  display:flex;align-items:center;justify-content:space-between;padding:calc(8px + var(--safe-top)) 20px 8px;
+  background:linear-gradient(180deg,rgba(5,7,13,.85),transparent);pointer-events:none}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--amber);box-shadow:0 0 14px var(--amber);align-self:center}
+.brand .name{font-size:20px;font-weight:700;letter-spacing:2px;color:var(--amber-soft)}
+.brand .sub{font-size:12px;color:var(--muted);letter-spacing:1px}
+.link-state{font-size:12px;color:var(--muted);letter-spacing:1px}
+.link-state.on{color:var(--cyan)}
+
+/* 侧栏：左右各占独立带，不与顶部/底部重叠 */
+.panel{position:fixed;z-index:10;top:84px;width:230px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;padding:16px;backdrop-filter:blur(10px)}
+.panel-left{left:20px}
+.panel-right{right:20px}
+.panel-title{font-size:13px;color:var(--amber-soft);letter-spacing:2px;margin-bottom:12px;
+  padding-bottom:8px;border-bottom:1px solid var(--line)}
+.metric{display:flex;justify-content:space-between;align-items:center;margin:9px 0;font-size:13px}
+.metric .label{color:var(--muted)}
+.metric .value{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+.bar{height:5px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;margin:2px 0 12px}
+.bar-fill{height:100%;width:55%;background:linear-gradient(90deg,var(--amber),var(--amber-soft));
+  box-shadow:0 0 10px var(--amber);transition:width .35s ease}
+.desc{font-size:12px;line-height:1.9;color:var(--muted)}
+.legend{margin-top:14px;display:flex;flex-direction:column;gap:8px;font-size:12px;color:var(--muted)}
+.legend i.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.sw.amber{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+.sw.cyan{background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+.sw.crimson{background:var(--crimson);box-shadow:0 0 8px var(--crimson)}
+
+/* 底栏：占底部独立带 */
+.bottombar{position:fixed;z-index:10;left:0;right:0;bottom:0;
+  padding:14px 20px calc(14px + var(--safe-bottom));
+  display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
+  background:linear-gradient(0deg,rgba(5,7,13,.88),transparent)}
+.btn{appearance:none;border:1px solid var(--line);background:rgba(255,170,40,.06);color:var(--text);
+  padding:9px 18px;border-radius:10px;font-size:13px;letter-spacing:1px;cursor:pointer;transition:.2s}
+.btn:hover{border-color:var(--amber);background:rgba(255,170,40,.16);box-shadow:0 0 16px rgba(255,170,40,.25)}
+.btn.btn-accent{border-color:var(--amber);background:rgba(255,170,40,.18);color:var(--amber-soft)}
+.hint{flex-basis:100%;text-align:center;font-size:11px;color:var(--muted);margin-top:2px}
+
+/* 手机竖屏 390×844：面板下移/收窄，彻底避开顶栏底栏 */
+@media (max-width:640px){
+  .topbar{height:56px;padding-left:14px;padding-right:14px}
+  .brand .name{font-size:17px}
+  .brand .sub,.link-state{font-size:10px}
+  .panel{top:auto;bottom:104px;width:calc(50% - 20px);padding:12px;border-radius:12px}
+  .panel-left{left:14px}
+  .panel-right{right:14px}
+  .panel-title{font-size:11px;margin-bottom:8px;padding-bottom:6px}
+  .metric{font-size:11px;margin:6px 0}
+  .desc{font-size:10px;line-height:1.6}
+  .legend{margin-top:8px;gap:5px;font-size:10px}
+  .bottombar{gap:8px;padding:10px 12px calc(12px + var(--safe-bottom))}
+  .btn{padding:8px 12px;font-size:12px}
+  .hint{font-size:10px}
+}

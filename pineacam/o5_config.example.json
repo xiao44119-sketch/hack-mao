@@ -1,0 +1,95 @@
+{
+  "_comment": "hack-mao · O5 Harness 配置样例。真实 Key 不要写进本文件提交！复制为 /root/o5_config.json 后使用。",
+  "foreground": {
+    "mode": "omni",
+    "protocolVersion": "5",
+    "omniMode": "video",
+    "voice": "builtin:zh-male-deep",
+    "autoStartSession": true,
+    "taskPrompt": "你是贾维斯，一个具身智能助手。你有一具物理身体：头部的舵机云台(会转向注视说话的人)、胸前的16位灯环(表达情绪)、面前的触摸屏。你同时有一个数字分身——浏览器里的琥珀色神经元球，会跟随你的状态发光和变色。规则：1) 被呼唤时先说'在'，并让灯环亮起；2) 有人看向你时用 set_head 转向他；3) 思考时用 set_mood(thinking) 让灯环变琥珀色，回答时用 set_mood(excited) 变赤金色；4) 被要求'展开蓝图/启动反应堆'时调用 pulse 做情绪脉冲。语气沉稳、简洁、带一点钢铁侠管家的克制幽默。回答要短，适合口播。"
+  },
+  "foregroundMemory": {
+    "enabled": true,
+    "prewarm": true
+  },
+  "audio": {
+    "outputVolume": 70
+  },
+  "background": {
+    "_comment": "可选：开启后台模型做多步推理。endpoint 需 OpenAI 兼容且模型支持 Function Call。留空则只用前台 o5。",
+    "enabled": false,
+    "endpoint": "",
+    "apiKey": "",
+    "model": "",
+    "timeoutSeconds": 60,
+    "maxConcurrent": 1,
+    "systemPrompt": "返回可以直接口播的简短结论。"
+  },
+  "tools": {
+    "custom": {
+      "http": [
+        {
+          "name": "set_spectrum",
+          "description": "设置灯环光谱颜色和神经活性。amber琥珀/青cyan/赤crimson。用于表达贾维斯情绪。",
+          "url": "http://127.0.0.1:8000/set_spectrum",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "spectrum": {"type": "string", "enum": ["amber", "cyan", "crimson"], "description": "光谱颜色"},
+              "activity": {"type": "integer", "minimum": 0, "maximum": 100, "description": "神经活性0-100"}
+            },
+            "required": ["spectrum"]
+          },
+          "foreground": true,
+          "background": true
+        },
+        {
+          "name": "set_head",
+          "description": "转动头部舵机云台看向说话的人。angle为0-180度。",
+          "url": "http://127.0.0.1:8000/set_head",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "angle": {"type": "integer", "minimum": 0, "maximum": 180, "description": "舵机角度"}
+            },
+            "required": ["angle"]
+          },
+          "foreground": true,
+          "background": false
+        },
+        {
+          "name": "set_mood",
+          "description": "设置贾维斯的情绪状态，会联动灯环颜色和数字分身。idle待机/listening聆听/thinking思考/excited兴奋。",
+          "url": "http://127.0.0.1:8000/set_mood",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "mood": {"type": "string", "enum": ["idle", "listening", "thinking", "excited"], "description": "情绪"}
+            },
+            "required": ["mood"]
+          },
+          "foreground": true,
+          "background": true
+        },
+        {
+          "name": "pulse",
+          "description": "情绪脉冲：灯环呼吸闪烁。用于'展开蓝图/启动反应堆'等高能时刻。",
+          "url": "http://127.0.0.1:8000/pulse",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "times": {"type": "integer", "minimum": 1, "maximum": 10, "description": "脉冲次数"}
+            },
+            "required": []
+          },
+          "foreground": true,
+          "background": false
+        }
+      ],
+      "mcp": []
+    }
+  },
+  "log": {
+    "level": "info"
+  }
+}

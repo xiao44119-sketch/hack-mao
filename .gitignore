@@ -1,0 +1,22 @@
+# 凭证与密钥（严禁提交）
+*.key
+o5_config.json
+*.token
+.env
+.env.*
+secrets/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# 系统与日志
+*.log
+o5_harness_rs.log
+.DS_Store
+busy
+
+# 临时产物
+tmp/
+build/
