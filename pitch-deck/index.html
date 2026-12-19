@@ -90,6 +90,21 @@
     .hud-plate::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
     .hud-plate::after { right: -1px; bottom: -1px; border-left: 0; border-top: 0; }
     .sig-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 10px var(--gold); }
+    .hud-avatar {
+      width: 24px; height: 24px; border-radius: 50%; object-fit: cover;
+      border: 1.5px solid var(--gold); box-shadow: 0 0 10px rgba(255, 190, 85, 0.45);
+    }
+    .hero-mascot-seal {
+      position: relative; width: 88px; height: 88px; margin-bottom: 18px;
+      border-radius: 50%; padding: 3px;
+      background: conic-gradient(from var(--lg), rgba(255,190,85,0.25), #fff4d2 45%, #38e2ff 72%, rgba(255,190,85,0.25));
+      animation: plOrbit 7s linear infinite;
+      box-shadow: 0 0 34px rgba(255, 190, 85, 0.34);
+    }
+    .hero-mascot-seal img {
+      width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block;
+      border: 2px solid #060a14;
+    }
 
     /* 机甲斜扫展开动效（源自 Starport 核心语言） */
     @keyframes deployIn {
@@ -313,7 +328,7 @@
   <!-- 顶部精密坐标铭牌 -->
   <header class="hud-top">
     <div class="hud-plate">
-      <span class="sig-dot"></span>
+      <img class="hud-avatar" src="./assets/img/cat-moss-avatar.jpg" alt="猫猫 MOSS" />
       <span style="color:#fff;font-weight:700;white-space:nowrap;">小猫 MOSS</span>
       <span style="opacity:.4;">//</span>
       <span>EMBODIED SPATIAL OS</span>
@@ -328,6 +343,9 @@
   <main class="slides">
     <!-- ZONE 01 (Z = 0m) · 觉醒 -->
     <section class="slide layout-center scrim-bottom active" data-idx="0">
+      <div class="hero-mascot-seal stagger s1">
+        <img src="./assets/img/cat-moss-avatar.jpg" alt="猫猫 MOSS IP" />
+      </div>
       <div class="eyebrow stagger s1">EMBODIED SPATIAL PROTOCOL</div>
       <div class="hero-frame stagger s2">
         <i class="brk tl"></i><i class="brk tr"></i><i class="brk bl"></i><i class="brk br"></i>
@@ -559,7 +577,10 @@
         composer.addPass(bloomPass);
       }
 
-      scene.add(new THREE.AmbientLight(0xfff2dc, 0.55));
+      scene.add(new THREE.AmbientLight(0xfff2dc, 0.68));
+      const keyDir = new THREE.DirectionalLight(0xffe7bf, 1.15);
+      keyDir.position.set(10, 16, 12);
+      scene.add(keyDir);
       const followLight = new THREE.PointLight(0xffbe55, 2.6, 55, 1.3);
       scene.add(followLight);
 
@@ -848,68 +869,159 @@
         flywheels.forEach((f) => { f.fg.rotation.z += dt * f.spd; });
       });
 
-      // --- ZONE 07 (Z = -480): 贴地仰拍 3D 线框四驱战车 + 车顶松果云台 + 体积激光扫描锥锁人 ---
+      // --- ZONE 07 (Z = -480): 贴地仰拍 3D 雕塑「猫猫 MOSS × 暗夜金四驱战车」+ 冰青激光锥锁金色星核 ---
       const z7 = new THREE.Group();
-      z7.position.set(3.6, -2.9, -480);
-      z7.rotation.y = -0.52;
+      z7.position.set(2.9, -3.1, -480);
+      z7.rotation.y = -0.84;
       scene.add(z7);
 
       const roverModel = new THREE.Group();
+      roverModel.scale.setScalar(1.88);
       z7.add(roverModel);
-      // R1 底盘双层板
-      const deck1 = new THREE.BoxGeometry(2.6, 0.18, 1.75);
-      const deck2 = new THREE.BoxGeometry(2.2, 0.14, 1.55);
-      const deckMat = new THREE.LineBasicMaterial({ color: 0xffbe55, transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending });
-      const mDeck1 = new THREE.LineSegments(new THREE.EdgesGeometry(deck1), deckMat);
-      const mDeck2 = new THREE.LineSegments(new THREE.EdgesGeometry(deck2), new THREE.LineBasicMaterial({ color: 0x38e2ff, transparent: true, opacity: 0.82, blending: THREE.AdditiveBlending }));
-      mDeck2.position.y = 0.65;
-      roverModel.add(mDeck1, mDeck2);
 
-      // 4 颗 MG310 编码器车轮
-      const wheels = [];
-      const wheelGeo = new THREE.CylinderGeometry(0.48, 0.48, 0.32, 18);
-      wheelGeo.rotateX(Math.PI / 2);
-      [[-0.95, -0.2, 0.98], [0.95, -0.2, 0.98], [-0.95, -0.2, -0.98], [0.95, -0.2, -0.98]].forEach((wp) => {
-        const w = new THREE.LineSegments(new THREE.EdgesGeometry(wheelGeo, 12), deckMat);
-        w.position.set(wp[0], wp[1], wp[2]);
-        roverModel.add(w);
-        wheels.push(w);
+      const mBody = new THREE.MeshStandardMaterial({ color: 0x1a253d, metalness: 0.56, roughness: 0.34 });
+      const mDark = new THREE.MeshStandardMaterial({ color: 0x111622, metalness: 0.35, roughness: 0.72 });
+      const mGold = new THREE.MeshStandardMaterial({ color: 0xeab962, metalness: 0.84, roughness: 0.22, emissive: 0x4a2f08, emissiveIntensity: 0.24 });
+      const mTire = new THREE.MeshStandardMaterial({ color: 0x0e121b, metalness: 0.14, roughness: 0.86 });
+      const mFur = new THREE.MeshStandardMaterial({ color: 0xf5e2cc, metalness: 0.04, roughness: 0.82 });
+      const mGinger = new THREE.MeshStandardMaterial({ color: 0xd99b63, metalness: 0.04, roughness: 0.84 });
+      const mPink = new THREE.MeshStandardMaterial({ color: 0xf7a2b2, roughness: 0.65 });
+      const mEye = new THREE.MeshStandardMaterial({ color: 0x0c090b, metalness: 0.25, roughness: 0.05 });
+      const mHelmet = new THREE.MeshStandardMaterial({ color: 0x332b2a, metalness: 0.62, roughness: 0.24 });
+      const mAmber = new THREE.MeshStandardMaterial({ color: 0xffca5a, emissive: 0xe68a14, emissiveIntensity: 0.65, roughness: 0.18 });
+      const mLamp = new THREE.MeshBasicMaterial({ color: 0xfff3c8 });
+      const mLens = new THREE.MeshBasicMaterial({ color: 0xff4d5e });
+      const mHalo = new THREE.MeshBasicMaterial({ color: 0xffe49e });
+
+      // 暗夜蓝 × 香槟金四驱战车
+      const rChas = new THREE.BoxGeometry(1.42, 0.24, 0.92);
+      roverModel.add(new THREE.Mesh(rChas, mBody));
+      roverModel.add(new THREE.LineSegments(new THREE.EdgesGeometry(rChas), new THREE.LineBasicMaterial({ color: 0xffbe55, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending })));
+      const rHood = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.17, 0.82), mBody);
+      rHood.position.set(0.42, 0.19, 0);
+      const rBack = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.34, 0.80), mBody);
+      rBack.position.set(-0.56, 0.25, 0);
+      roverModel.add(rHood, rBack);
+      [-0.47, 0.47].forEach((zs) => {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.06, 0.06), mGold);
+        rail.position.set(0.02, 0.14, zs);
+        roverModel.add(rail);
+      });
+      const rBull = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.62, 10), mGold);
+      rBull.rotation.x = Math.PI / 2; rBull.position.set(0.76, 0.02, 0);
+      roverModel.add(rBull);
+      [-0.26, 0.26].forEach((zl) => {
+        const bz = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.082, 0.05, 16), mGold);
+        bz.rotation.z = Math.PI / 2; bz.position.set(0.71, 0.06, zl);
+        const lp = new THREE.Mesh(new THREE.CircleGeometry(0.062, 16), mLamp);
+        lp.rotation.y = Math.PI / 2; lp.position.set(0.737, 0.06, zl);
+        roverModel.add(bz, lp);
       });
 
-      // 车顶松果 CAM 机头 + 体积扫描激光锥
+      const wheels = [];
+      const tGeo = new THREE.CylinderGeometry(0.27, 0.27, 0.21, 20); tGeo.rotateX(Math.PI / 2);
+      const rmGeo = new THREE.CylinderGeometry(0.155, 0.155, 0.225, 16); rmGeo.rotateX(Math.PI / 2);
+      [[-0.45, -0.07, 0.52], [0.45, -0.07, 0.52], [-0.45, -0.07, -0.52], [0.45, -0.07, -0.52]].forEach((wp) => {
+        const wg = new THREE.Group();
+        wg.position.set(wp[0], wp[1], wp[2]);
+        wg.add(new THREE.Mesh(tGeo, mTire), new THREE.Mesh(rmGeo, mGold));
+        wg.add(new THREE.LineSegments(new THREE.EdgesGeometry(tGeo, 18), new THREE.LineBasicMaterial({ color: 0x38e2ff, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending })));
+        roverModel.add(wg);
+        wheels.push(wg);
+      });
+
+      // 3D 猫猫 MOSS 驾驶员
+      const pCat = new THREE.Group();
+      pCat.position.set(-0.04, 0.16, 0);
+      roverModel.add(pCat);
+      const pTorso = new THREE.Mesh(new THREE.SphereGeometry(0.29, 20, 16), mFur);
+      pTorso.scale.set(0.96, 1.05, 1.06); pTorso.position.y = 0.22;
+      pCat.add(pTorso);
+      [-0.145, 0.145].forEach((zp) => {
+        const paw = new THREE.Mesh(new THREE.SphereGeometry(0.082, 12, 10), mFur);
+        paw.scale.set(1.25, 0.82, 0.92); paw.position.set(0.27, 0.22, zp);
+        pCat.add(paw);
+      });
+
       const camHead = new THREE.Group();
-      camHead.position.set(0.45, 1.18, 0);
-      const headBox = new THREE.BoxGeometry(0.48, 0.56, 0.78);
-      camHead.add(new THREE.LineSegments(new THREE.EdgesGeometry(headBox), new THREE.LineBasicMaterial({ color: 0xfff0c2, transparent: true, opacity: 0.95 })));
-      const coneGeo = new THREE.ConeGeometry(1.75, 5.2, 16, 1, true);
-      coneGeo.translate(0, -2.6, 0);
+      camHead.position.set(0.04, 0.68, 0);
+      pCat.add(camHead);
+      const pFace = new THREE.Mesh(new THREE.SphereGeometry(0.325, 22, 18), mFur);
+      pFace.scale.set(0.94, 0.89, 1.03);
+      camHead.add(pFace);
+      [-0.115, 0.115].forEach((ze) => {
+        const ey = new THREE.Mesh(new THREE.SphereGeometry(0.068, 14, 12), mEye);
+        ey.position.set(0.265, -0.012, ze);
+        const gl = new THREE.Mesh(new THREE.SphereGeometry(0.021, 8, 8), mLamp);
+        gl.position.set(0.324, 0.015, ze - (ze > 0 ? 0.018 : -0.018));
+        camHead.add(ey, gl);
+      });
+      const pNose = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 8), mPink);
+      pNose.position.set(0.312, -0.056, 0);
+      camHead.add(pNose);
+      camHead.add(new THREE.Mesh(new THREE.SphereGeometry(0.39, 26, 20, -Math.PI * 0.67, Math.PI * 1.34, 0, Math.PI * 0.88), mHelmet));
+      const pVisor = new THREE.Mesh(new THREE.TorusGeometry(0.322, 0.026, 10, 32), mGold);
+      pVisor.rotation.y = Math.PI / 2; pVisor.position.set(0.185, -0.01, 0);
+      camHead.add(pVisor);
+      [-1, 1].forEach((sd) => {
+        const dm = new THREE.Mesh(new THREE.SphereGeometry(0.088, 14, 10), mAmber);
+        dm.scale.set(1.05, 0.72, 1.0); dm.position.set(0.145, 0.305, sd * 0.175);
+        const eg = new THREE.Group();
+        eg.position.set(-0.03, 0.365, sd * 0.215); eg.rotation.x = sd * 0.26; eg.rotation.z = -0.10;
+        eg.add(new THREE.Mesh(new THREE.ConeGeometry(0.118, 0.25, 14), mFur));
+        const ei = new THREE.Mesh(new THREE.ConeGeometry(0.068, 0.165, 12), mPink);
+        ei.position.set(0.036, -0.012, 0); eg.add(ei);
+        camHead.add(dm, eg);
+      });
+      const pBezel = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.145, 0.155), mGold);
+      pBezel.position.set(0.305, 0.245, 0); pBezel.rotation.z = -0.24;
+      const pLens = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.032, 18), mLens);
+      pLens.rotation.z = Math.PI / 2 - 0.24; pLens.position.set(0.368, 0.260, 0);
+      const pHalo = new THREE.Mesh(new THREE.TorusGeometry(0.205, 0.017, 10, 40), mHalo);
+      pHalo.rotation.x = Math.PI / 2; pHalo.position.set(0, 0.61, 0);
+      camHead.add(pBezel, pLens, pHalo);
+
+      const coneGeo = new THREE.ConeGeometry(0.92, 3.05, 18, 1, true);
+      coneGeo.translate(0, -1.525, 0);
       coneGeo.rotateZ(Math.PI / 2);
       const scanCone = new THREE.Mesh(coneGeo, new THREE.MeshBasicMaterial({
-        color: 0x38e2ff, transparent: true, opacity: 0.055, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false,
+        color: 0x38e2ff, transparent: true, opacity: 0.085, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false,
       }));
-      const coneWireGeo = new THREE.ConeGeometry(1.75, 5.2, 8, 1, true);
-      coneWireGeo.translate(0, -2.6, 0);
+      scanCone.position.set(0.38, 0.255, 0);
+      const coneWireGeo = new THREE.ConeGeometry(0.92, 3.05, 8, 1, true);
+      coneWireGeo.translate(0, -1.525, 0);
       coneWireGeo.rotateZ(Math.PI / 2);
       const scanConeWire = new THREE.LineSegments(new THREE.WireframeGeometry(coneWireGeo), new THREE.LineBasicMaterial({
         color: 0x38e2ff, transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false,
       }));
+      scanConeWire.position.copy(scanCone.position);
       camHead.add(scanCone, scanConeWire);
-      roverModel.add(camHead);
 
-      // 前方被锁定的目标信标柱
+      const z7Light = new THREE.PointLight(0xffe1a8, 1.45, 16, 1.3);
+      z7Light.position.set(2.2, 3.2, 2.8);
+      const z7Rim = new THREE.PointLight(0x52dcff, 1.45, 16, 1.3);
+      z7Rim.position.set(-2.4, 2.8, -2.6);
+      z7.add(z7Light, z7Rim);
+
+      // 前方被锁定的金色几何星核球信标
       const targetBeacon = new THREE.Group();
-      targetBeacon.position.set(5.4, 0.8, 0);
-      const bCyl = new THREE.CylinderGeometry(0.65, 0.65, 3.2, 16, 1, true);
-      targetBeacon.add(new THREE.LineSegments(new THREE.EdgesGeometry(bCyl), new THREE.LineBasicMaterial({ color: 0xff4d5e, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending })));
-      const bRing = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.03, 8, 48), new THREE.MeshBasicMaterial({ color: 0xffbe55, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending }));
+      targetBeacon.position.set(5.6, 0.85, 0);
+      const z7Star = new THREE.Group();
+      z7Star.position.y = 0.75;
+      z7Star.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(0.92, 0)), new THREE.LineBasicMaterial({ color: 0xffd578, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending })));
+      z7Star.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), new THREE.MeshBasicMaterial({ color: 0xfff5d4 })));
+      const bRing = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.032, 8, 48), new THREE.MeshBasicMaterial({ color: 0xffbe55, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending }));
       bRing.rotation.x = Math.PI / 2;
-      bRing.position.y = -1.5;
-      targetBeacon.add(bRing);
+      bRing.position.y = -1.4;
+      targetBeacon.add(z7Star, bRing);
       z7.add(targetBeacon);
 
       animators.push((t, dt) => {
-        wheels.forEach((w) => { w.rotation.z -= dt * 3.2; });
-        camHead.rotation.y = Math.sin(t * 1.4) * 0.22;
+        wheels.forEach((w) => { w.rotation.z -= dt * 3.0; });
+        camHead.rotation.y = Math.sin(t * 1.3) * 0.18;
+        pHalo.position.y = 0.61 + Math.sin(t * 3.1) * 0.03;
+        z7Star.rotation.y += dt * 0.8;
+        z7Star.position.y = 0.75 + Math.sin(t * 2.2) * 0.16;
         bRing.scale.setScalar(1 + Math.sin(t * 4) * 0.1);
       });
 

@@ -96,11 +96,18 @@
     .topbar > * { pointer-events: auto; }
 
     .brand-plate {
-      display: inline-flex; align-items: center; gap: 11px;
-      padding: 8px 16px 8px 14px;
-      border: 1px solid rgba(255, 190, 85, 0.24);
-      background: linear-gradient(120deg, rgba(9, 17, 29, 0.76), rgba(5, 10, 18, 0.42));
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 6px 16px 6px 8px;
+      border: 1px solid rgba(255, 190, 85, 0.28);
+      background: linear-gradient(120deg, rgba(9, 17, 29, 0.80), rgba(5, 10, 18, 0.46));
       backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      cursor: pointer; transition: 0.22s var(--ease);
+    }
+    .brand-plate:hover { border-color: var(--gold); box-shadow: 0 0 20px rgba(255, 190, 85, 0.22); }
+    .brand-avatar {
+      width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 0 12px rgba(255, 190, 85, 0.45);
     }
     .brand-dot {
       width: 7px; height: 7px; border-radius: 50%; background: var(--gold);
@@ -190,12 +197,30 @@
       position: relative; height: 112px; overflow: hidden;
       border: 1px solid rgba(255, 190, 85, 0.28);
       background:
-        linear-gradient(rgba(255, 190, 85, 0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 190, 85, 0.04) 1px, transparent 1px),
-        rgba(3, 6, 12, 0.72);
-      background-size: 18px 18px;
+        linear-gradient(rgba(3, 6, 12, 0.72), rgba(3, 6, 12, 0.78)),
+        url('./assets/img/cat-moss-rover.jpg') center/cover no-repeat;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
       cursor: pointer; transition: border-color 0.22s;
+    }
+    .ip-showcase-grid {
+      display: grid; grid-template-columns: 0.76fr 1.24fr; gap: 12px; align-items: stretch;
+    }
+    .ip-card {
+      position: relative; border: 1px solid var(--gold-line);
+      background: rgba(4, 8, 16, 0.85); overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .ip-card img {
+      width: 100%; height: 220px; object-fit: cover; display: block;
+    }
+    .ip-card-cap {
+      padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      border-top: 1px solid var(--line-2); font-family: var(--mono); font-size: 10px; color: var(--fg-2);
+    }
+    .ip-card-cap a { color: var(--gold-2); text-decoration: none; }
+    .ip-card-cap a:hover { color: #fff; text-decoration: underline; }
+    @media (max-width: 700px) {
+      .ip-showcase-grid { grid-template-columns: 1fr; }
     }
     .target-optics:hover { border-color: var(--gold); }
     .target-optics img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.88; }
@@ -501,8 +526,8 @@
 
   <!-- 顶部精密观测横梁 -->
   <header class="topbar">
-    <div class="brand-plate reticle">
-      <span class="brand-dot"></span>
+    <div class="brand-plate reticle" id="btnBrandIp" title="查看猫猫 MOSS IP 视觉档案">
+      <img class="brand-avatar" src="./assets/img/cat-moss-avatar.jpg" alt="猫猫 MOSS" />
       <span class="brand-cn">小猫 MOSS</span>
       <span class="brand-en">EMBODIED SPATIAL OS</span>
     </div>
@@ -511,11 +536,14 @@
     <div class="cam-switcher" id="camSwitcher">
       <button class="cam-btn active" data-cam="core"><b>01</b>意识主核</button>
       <button class="cam-btn" data-cam="overwatch"><b>02</b>空间俯冲</button>
-      <button class="cam-btn" data-cam="chase"><b>03</b>追击机位</button>
+      <button class="cam-btn" data-cam="chase"><b>03</b>猫猫战车</button>
       <button class="cam-btn" id="btnImmersive"><b>04</b>纯享视野</button>
     </div>
 
     <div class="top-actions">
+      <button class="inst-btn" id="btnOpenIp" style="border-color:var(--gold-line);color:var(--gold-2);">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 10.5h.01M15.5 10.5h.01M9.5 14.5c1.4 1.2 3.6 1.2 5 0"/></svg>IP 形象
+      </button>
       <button class="inst-btn cyan" id="btnOpenWallet">
         <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12"/><circle cx="16" cy="12" r="1.5"/></svg>TOKENPAY
       </button>
@@ -761,6 +789,39 @@
           <button class="aux-btn" id="btnSaveManualTP">应用到当前会话内存</button>
         </div>
       </details>
+    </div>
+  </div>
+
+  <!-- 猫猫 MOSS IP 视觉档案弹窗 -->
+  <div class="modal-mask" id="modalIp">
+    <div class="modal" style="width:min(680px, calc(100vw - 24px));">
+      <div class="modal-head">
+        <h3>CAT MOSS // 萌系 3D 潮玩 IP 视觉档案</h3>
+        <button class="aux-btn" data-close="modalIp" style="padding:0 12px;">关闭</button>
+      </div>
+      <div class="note-panel">
+        头戴珍珠黑香槟金宇航头盔、额头搭载 <strong>松果 CAM 红金镜头</strong>、驾驶 <strong>地瓜 X5 四驱战车</strong> 的「猫猫 MOSS」已同步构建为网页端 <strong>实时可旋转 3D WebGL 雕塑模型</strong>。
+      </div>
+      <div class="ip-showcase-grid">
+        <div class="ip-card">
+          <img src="./assets/img/cat-moss-portrait.jpg" alt="猫猫 MOSS 3:4 潮玩主形象" />
+          <div class="ip-card-cap">
+            <span>3:4 盲盒主形象</span>
+            <a href="./assets/img/cat-moss-portrait.jpg" download="cat-moss-portrait.jpg">保存原图 ↓</a>
+          </div>
+        </div>
+        <div class="ip-card">
+          <img src="./assets/img/cat-moss-rover.jpg" alt="猫猫 MOSS 四驱战车联动海报" />
+          <div class="ip-card-cap">
+            <span>16:9 战车星核联动</span>
+            <a href="./assets/img/cat-moss-rover.jpg" download="cat-moss-rover.jpg">保存原图 ↓</a>
+          </div>
+        </div>
+      </div>
+      <div class="aux-row">
+        <button class="aux-btn" id="btnJumpCat3D" style="border-color:var(--gold);color:var(--gold-2);background:rgba(255,190,85,0.14);">切到 3D 猫猫战车近景特写 ↗</button>
+        <button class="aux-btn" data-close="modalIp">返回空间指挥舱</button>
+      </div>
     </div>
   </div>
 
@@ -1342,18 +1403,18 @@
           a.href = cvs.toDataURL('image/png'); a.click();
           showToast('已导出任务卡 PNG');
         };
-        if (state.photoDataUrl) {
-          const im = new Image();
-          im.onload = () => {
-            ctx.strokeStyle = '#ffbe55'; ctx.strokeRect(644, 134, 250, 266);
-            ctx.drawImage(im, 646, 136, 246, 262); save();
-          };
-          im.onerror = save; im.src = state.photoDataUrl;
-        } else {
+        const cardImgSrc = state.photoDataUrl || './assets/img/cat-moss-portrait.jpg';
+        const im = new Image();
+        im.onload = () => {
+          ctx.strokeStyle = '#ffbe55'; ctx.strokeRect(644, 134, 250, 266);
+          ctx.drawImage(im, 646, 136, 246, 262); save();
+        };
+        im.onerror = () => {
           ctx.strokeStyle = 'rgba(56,226,255,0.45)'; ctx.strokeRect(644, 134, 250, 266);
           ctx.fillStyle = '#38e2ff'; ctx.font = '700 15px monospace';
           ctx.fillText('SPATIAL LOCK', 706, 272); save();
-        }
+        };
+        im.src = cardImgSrc;
       });
 
       $('btnVoiceToggle').addEventListener('click', () => {
@@ -1363,6 +1424,15 @@
       });
       $('btnOpenWallet').addEventListener('click', () => { refreshWalletUI(); $('modalWallet').classList.add('open'); });
       $('btnOpenHardware').addEventListener('click', () => { $('modalHardware').classList.add('open'); });
+      const openIpModal = () => $('modalIp').classList.add('open');
+      $('btnOpenIp').addEventListener('click', openIpModal);
+      $('btnBrandIp').addEventListener('click', openIpModal);
+      $('btnJumpCat3D').addEventListener('click', () => {
+        $('modalIp').classList.remove('open');
+        document.querySelectorAll('[data-cam]').forEach((b) => b.classList.toggle('active', b.dataset.cam === 'chase'));
+        core.setCameraView('chase');
+        showToast('已切换至 3D 猫猫战车特写，可拖拽 360° 环视');
+      });
       document.querySelectorAll('[data-close]').forEach((b) => {
         b.addEventListener('click', () => $(b.dataset.close).classList.remove('open'));
       });
